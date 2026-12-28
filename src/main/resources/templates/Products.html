@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products - ShopCart</title>
+    <style>
+        :root {
+            --bg-page: #f4f6fb;
+            --bg-card: #ffffff;
+            --bg-subtle: #f8fafc;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --brand-primary: #4f46e5;
+            --brand-primary-hover: #4338ca;
+            --brand-soft: #eef2ff;
+            --accent-emerald: #059669;
+            --accent-emerald-hover: #047857;
+            --border-subtle: #e2e8f0;
+            --warn-bg: #fef3c7;
+            --warn-text: #92400e;
+            --danger-bg: #fee2e2;
+            --danger-text: #991b1b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: var(--bg-page);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ===== HERO SECTION ===== */
+        .heroo {
+            background:
+                radial-gradient(circle at 15% 20%, rgba(79, 70, 229, 0.08), transparent 45%),
+                radial-gradient(circle at 85% 80%, rgba(14, 165, 233, 0.08), transparent 45%),
+                #ffffff;
+            border-bottom: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            padding: 48px 20px;
+            text-align: center;
+        }
+
+        .hero-containerr {
+            max-width: 760px;
+            margin: 0 auto;
+        }
+
+        .hero-containerr h1 {
+            font-size: 2.15rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            margin-bottom: 10px;
+            color: var(--text-primary);
+        }
+
+        .hero-containerr h1 span {
+            color: var(--brand-primary);
+        }
+
+        .hero-containerr p {
+            font-size: 1.05rem;
+            color: var(--text-secondary);
+            margin-bottom: 28px;
+        }
+
+        .search-boxx {
+            display: flex;
+            max-width: 580px;
+            margin: 0 auto;
+            background: #ffffff;
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 5px;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .search-boxx:focus-within {
+            border-color: var(--brand-primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+        }
+
+        .search-boxx input {
+            flex: 1;
+            padding: 11px 16px;
+            border: none;
+            outline: none;
+            font-size: 0.98rem;
+            color: var(--text-primary);
+            background: transparent;
+        }
+
+        .search-boxx input::placeholder {
+            color: #94a3b8;
+        }
+
+        .search-btnn {
+            padding: 11px 24px;
+            background: var(--brand-primary);
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: background-color 0.2s ease;
+        }
+
+        .search-btnn:hover {
+            background: var(--brand-primary-hover);
+        }
+
+        /* ===== PRODUCTS SECTION ===== */
+        .products {
+            max-width: 1360px;
+            width: 100%;
+            margin: 36px auto 56px;
+            padding: 0 24px;
+            flex: 1;
+        }
+
+        .products-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .products-header h2 {
+            font-size: 1.55rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+        }
+
+        .product-count {
+            background: var(--brand-soft);
+            color: var(--brand-primary);
+            border: 1px solid rgba(79, 70, 229, 0.18);
+            padding: 6px 16px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .no-products {
+            text-align: center;
+            padding: 64px 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
+        }
+
+        /* ===== PRODUCT GRID ===== */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+            gap: 24px;
+        }
+
+        .product-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            border: 1px solid var(--border-subtle);
+            overflow: hidden;
+            box-shadow: 0 4px 14px -2px rgba(15, 23, 42, 0.05);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            border-color: #c7d2fe;
+            box-shadow:
+                0 20px 25px -5px rgba(15, 23, 42, 0.08),
+                0 8px 10px -6px rgba(15, 23, 42, 0.04);
+        }
+
+        .product-image-wrapper {
+            position: relative;
+            height: 215px;
+            background: var(--bg-subtle);
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .product-card:hover .product-image {
+            transform: scale(1.03);
+        }
+
+        .image-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #f8fafc, #eef2ff);
+        }
+
+        .product-icon {
+            font-size: 3.5rem;
+            opacity: 0.7;
+        }
+
+        .stock-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+        }
+
+        .low-stock {
+            background: var(--warn-bg);
+            color: var(--warn-text);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .out-of-stock {
+            background: var(--danger-bg);
+            color: var(--danger-text);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .product-info {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .product-title {
+            font-size: 1.08rem;
+            color: var(--text-primary);
+            font-weight: 700;
+            line-height: 1.35;
+            min-height: 2.7em;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .product-details {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .product-price-section {
+            margin-top: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding-top: 4px;
+        }
+
+        .product-price {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .add-to-cart-form {
+            margin: 0;
+        }
+
+        .add-to-cart-btn,
+        .buy-btn,
+        .out-of-stock-btn {
+            width: 100%;
+            height: 40px;
+            padding: 0 14px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .add-to-cart-btn {
+            background: var(--brand-soft);
+            color: var(--brand-primary);
+            border: 1.5px solid rgba(79, 70, 229, 0.2);
+        }
+
+        .add-to-cart-btn:hover {
+            background: var(--brand-primary);
+            color: #ffffff;
+            border-color: var(--brand-primary);
+            transform: translateY(-1px);
+        }
+
+        .buy-btn {
+            background: var(--brand-primary);
+            color: #ffffff;
+            border: none;
+            box-shadow: 0 4px 10px rgba(79, 70, 229, 0.22);
+        }
+
+        .buy-btn:hover {
+            background: var(--brand-primary-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 14px rgba(79, 70, 229, 0.3);
+        }
+
+        .out-of-stock-btn {
+            background: #f1f5f9;
+            color: #94a3b8;
+            border: 1px solid var(--border-subtle);
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 768px) {
+            .heroo {
+                padding: 36px 16px;
+            }
+            .hero-containerr h1 {
+                font-size: 1.65rem;
+            }
+            .hero-containerr p {
+                font-size: 0.95rem;
+            }
+            .products {
+                padding: 0 16px;
+                margin: 28px auto 40px;
+            }
+            .product-grid {
+                grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+                gap: 14px;
+            }
+            .product-image-wrapper {
+                height: 160px;
+            }
+            .product-info {
+                padding: 14px;
+            }
+            .product-title {
+                font-size: 0.98rem;
+            }
+            .product-price {
+                font-size: 1.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== SHARED NAVBAR ===== -->
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<!-- ===== HERO ===== -->
+<section class="heroo">
+    <div class="hero-containerr">
+        <h1>Welcome, <span sec:authentication="principal.username">User</span>!</h1>
+        <p>Discover amazing products at the best prices</p>
+
+        <div class="search-boxx">
+            <input type="text" id="searchInput2" placeholder="Search products..." onkeyup="searchProducts2()">
+            <button class="search-btnn" onclick="searchProducts2()">Search</button>
+        </div>
+    </div>
+</section>
+
+<!-- ===== PRODUCTS ===== -->
+<section class="products">
+    <div class="products-header">
+        <h2>Available Products</h2>
+        <span class="product-count" th:text="${products.size()} + ' products found'">0 products</span>
+    </div>
+
+    <!-- Empty state -->
+    <div th:if="${#lists.isEmpty(products)}" class="no-products">
+        <p>No products available at the moment.</p>
+    </div>
+
+    <!-- Product grid -->
+    <div th:unless="${#lists.isEmpty(products)}" class="product-grid" id="productGrid">
+
+        <div class="product-card" th:each="p : ${products}">
+
+            <!-- Image -->
+            <div class="product-image-wrapper">
+                <img th:if="${p.pImage != null and !p.pImage.isEmpty()}"
+                     th:src="@{'/images/' + ${p.pImage}}"
+                     th:alt="${p.pName}"
+                     class="product-image"
+                     onerror="this.onerror=null;this.style.display='none';this.parentElement.innerHTML='<div class=\'image-placeholder\'><span class=\'product-icon\'>📱</span></div>';">
+                <div th:if="${p.pImage == null or p.pImage.isEmpty()}" class="image-placeholder">
+                    <span class="product-icon">📱</span>
+                </div>
+
+                <!-- Stock badge -->
+                <span th:if="${p.pQuantity <= 5 and p.pQuantity > 0}"
+                      class="stock-badge low-stock"
+                      th:text="'Only ' + ${p.pQuantity} + ' left!'">Only 5 left!</span>
+                <span th:if="${p.pQuantity == 0}"
+                      class="stock-badge out-of-stock">Out of Stock</span>
+            </div>
+
+            <!-- Info -->
+            <div class="product-info">
+                <h3 class="product-title" th:text="${p.pName}">Product Name</h3>
+
+                <div class="product-details">
+                    <span th:text="'ID: #' + ${p.pId}">ID: #0</span>
+                    <span th:text="'Stock: ' + ${p.pQuantity}">Stock: 0</span>
+                </div>
+
+                <div class="product-price-section">
+                    <span class="product-price"
+                          th:text="'₹' + ${#numbers.formatDecimal(p.pPrice, 1, 2)}">₹0.00</span>
+
+                    <!-- In Stock: show both buttons -->
+                    <th:block th:if="${p.pQuantity > 0}">
+                        <form th:action="@{/cart/add}" method="post" class="add-to-cart-form">
+                            <input type="hidden" name="productId" th:value="${p.pId}">
+                            <input type="hidden" name="quantity" value="1">
+                            <button type="submit" class="add-to-cart-btn">🛒 Add to Cart</button>
+                        </form>
+                        <form th:action="@{/cart/buyNow}" method="post" class="add-to-cart-form">
+                            <input type="hidden" name="productId" th:value="${p.pId}">
+                            <input type="hidden" name="quantity" value="1">
+                            <button type="submit" class="buy-btn">⚡ Buy Now</button>
+                        </form>
+                    </th:block>
+
+                    <!-- Out of stock -->
+                    <button th:if="${p.pQuantity == 0}" class="out-of-stock-btn" disabled>Out of Stock</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== SHARED FOOTER ===== -->
+<div th:replace="~{fragments/layout :: footer}"></div>
+
+<!-- ===== SEARCH JS ===== -->
+<script>
+    function searchProducts() {
+        const term = (document.getElementById('searchInput')?.value || '').toLowerCase();
+        applySearch(term);
+    }
+
+    function searchProducts2() {
+        const term = document.getElementById('searchInput2').value.toLowerCase();
+        const navSearch = document.getElementById('searchInput');
+        if (navSearch) navSearch.value = term;
+        applySearch(term);
+    }
+
+    function applySearch(term) {
+        let visibleCount = 0;
+        document.querySelectorAll('.product-card').forEach(card => {
+            const title = card.querySelector('.product-title').textContent.toLowerCase();
+            const show = title.includes(term);
+            card.style.display = show ? '' : 'none';
+            if (show) visibleCount++;
+        });
+
+        const grid = document.getElementById('productGrid');
+        if (!grid) return;
+        let noResults = document.getElementById('noResultsMsg');
+
+        if (visibleCount === 0 && term !== '') {
+            if (!noResults) {
+                noResults = document.createElement('div');
+                noResults.id = 'noResultsMsg';
+                noResults.className = 'no-products';
+                noResults.innerHTML = '<p>No products match your search.</p>';
+                grid.parentNode.insertBefore(noResults, grid.nextSibling);
+            }
+        } else if (noResults) {
+            noResults.remove();
+        }
+    }
+
+    document.getElementById('searchInput')?.addEventListener('keyup', e => {
+        if (e.key === 'Enter') searchProducts();
+    });
+    document.getElementById('searchInput2')?.addEventListener('keyup', e => {
+        if (e.key === 'Enter') searchProducts2();
+    });
+</script>
+
+</body>
+</html> 

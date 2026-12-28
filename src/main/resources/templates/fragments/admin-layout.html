@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        /* ---------- Mobile overrides for admin header ---------- */
+        @media (max-width: 768px) {
+            .admin-header { padding: 0.6rem 0 !important; }
+            .admin-header-inner {
+                padding: 0 16px !important;
+                flex-wrap: nowrap !important;
+                gap: 10px !important;
+            }
+            .admin-brand h1 { font-size: 1.2rem !important; }
+            .admin-brand .admin-badge {
+                font-size: 0.68rem !important;
+                padding: 2px 8px !important;
+            }
+            .admin-actions { gap: 8px !important; }
+            .admin-user-pill { padding: 4px 10px 4px 4px !important; }
+            .admin-user-pill .avatar {
+                width: 28px !important; height: 28px !important;
+                font-size: 0.8rem !important;
+            }
+            .admin-user-pill .username {
+                max-width: 90px;
+                overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+                font-size: 0.82rem !important;
+            }
+            .admin-logout-btn {
+                padding: 8px 10px !important;
+                font-size: 0.82rem !important;
+                min-height: 44px;
+            }
+            .admin-logout-btn .logout-label { display: none; } /* icon-only on mobile */
+        }
+        @media (max-width: 380px) {
+            .admin-user-pill .username { display: none; } /* avatar only */
+        }
+    </style>
+</head>
+<body>
+
+<!-- ============ ADMIN HEADER FRAGMENT ============ -->
+<header th:fragment="adminHeader" class="admin-header" style="
+    background: #ffffff;
+    color: #0f172a;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid #e2e8f0;
+    box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.05);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+">
+    <div class="admin-header-inner" style="
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+    ">
+        <div class="admin-brand" style="display:flex;align-items:center;gap:12px;min-width:0;">
+            <h1 style="font-size:1.55rem;font-weight:800;letter-spacing:-0.025em;color:#4f46e5;margin:0;white-space:nowrap;">
+                🛍️ Shop<span style="color:#0f172a;">Cart</span>
+            </h1>
+            <span class="admin-badge" style="
+                color:#4f46e5;
+                background: #eef2ff;
+                border: 1px solid rgba(79, 70, 229, 0.2);
+                padding: 4px 12px;
+                border-radius: 999px;
+                font-size: 0.82rem;
+                font-weight: 700;
+                white-space: nowrap;
+            ">Admin Panel</span>
+        </div>
+
+        <div class="admin-actions" style="display:flex;align-items:center;gap:12px;flex-wrap:nowrap;">
+            <div class="admin-user-pill" style="
+                background: #f8fafc;
+                padding: 6px 14px 6px 6px;
+                border-radius: 999px;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                border: 1px solid #e2e8f0;
+            ">
+                <div class="avatar" th:text="${#strings.substring(#authentication.principal.username, 0, 1).toUpperCase()}" style="
+                    width: 32px;
+                    height: 32px;
+                    background: #eef2ff;
+                    color: #4f46e5;
+                    border: 1px solid rgba(79, 70, 229, 0.22);
+                    border-radius: 50%;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-weight: 800;
+                    font-size: 0.9rem;
+                    flex-shrink: 0;
+                ">A</div>
+                <span class="username" sec:authentication="principal.username" style="font-weight:600;font-size:0.9rem;color:#0f172a;">Admin</span>
+            </div>
+
+            <form th:action="@{/logout}" method="post" style="margin:0;">
+                <button type="submit" class="admin-logout-btn" style="
+                    background: #fef2f2;
+                    color: #dc2626;
+                    padding: 8px 16px;
+                    border-radius: 10px;
+                    border: 1px solid rgba(220, 38, 38, 0.22);
+                    cursor: pointer;
+                    display: flex;
+                    align-items: center;
+                    gap: 6px;
+                    font-weight: 600;
+                    font-size: 0.9rem;
+                    transition: all 0.2s ease;
+                " onmouseover="this.style.background='#dc2626';this.style.color='#ffffff';"
+                   onmouseout="this.style.background='#fef2f2';this.style.color='#dc2626';">
+                    🚪 <span class="logout-label">Logout</span>
+                </button>
+            </form>
+        </div>
+    </div>
+</header>
+
+</body>
+</html>

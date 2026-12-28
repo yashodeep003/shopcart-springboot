@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Error - ShopCart</title>
+    <link rel="stylesheet" th:href="@{/css/Products.css}">
+    <style>
+        :root {
+            --bg-page: #f4f6fb;
+            --bg-card: #ffffff;
+            --bg-subtle: #f8fafc;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --brand-primary: #4f46e5;
+            --brand-primary-hover: #4338ca;
+            --brand-soft: #eef2ff;
+            --border-subtle: #e2e8f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background:
+                radial-gradient(circle at 12% 15%, rgba(79, 70, 229, 0.08), transparent 42%),
+                radial-gradient(circle at 88% 85%, rgba(14, 165, 233, 0.08), transparent 42%),
+                var(--bg-page);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px;
+        }
+
+        .error-card {
+            max-width: 480px;
+            width: 100%;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 18px;
+            padding: 44px 32px;
+            text-align: center;
+            box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.06);
+        }
+
+        .error-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 72px;
+            height: 72px;
+            border-radius: 16px;
+            background: var(--brand-soft);
+            font-size: 2.3rem;
+            margin-bottom: 18px;
+        }
+
+        .error-card h2 {
+            font-size: 1.55rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+
+        .error-card p {
+            color: var(--text-secondary);
+            font-size: 0.98rem;
+            line-height: 1.6;
+            margin-bottom: 28px;
+        }
+
+        .error-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-home {
+            padding: 12px 24px;
+            background: var(--brand-primary);
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.94rem;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+            transition: background-color 0.2s ease, transform 0.15s ease;
+        }
+
+        .btn-home:hover {
+            background: var(--brand-primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-signin {
+            padding: 12px 24px;
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+            border: 1.5px solid var(--border-subtle);
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.94rem;
+            transition: background-color 0.2s ease, transform 0.15s ease;
+        }
+
+        .btn-signin:hover {
+            background: #f1f5f9;
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body>
+<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;
+            min-height:100vh;text-align:center;padding:20px;font-family:'Segoe UI',sans-serif;">
+    <div class="error-card">
+        <div class="error-icon">⚠️</div>
+        <h2>Something went wrong</h2>
+        <p th:text="${error != null ? error : 'An unexpected error occurred.'}">Error</p>
+        <div class="error-actions">
+            <a th:href="@{/Products}" class="btn-home">Go Home</a>
+            <a th:href="@{/signIn}" class="btn-signin">Sign In</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

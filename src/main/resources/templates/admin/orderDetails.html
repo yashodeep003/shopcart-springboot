@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Order #' + ${order.orderId} + ' - Admin Panel'">Order Details - Admin Panel</title>
+    <style>
+        :root {
+            --bg-page: #f4f6fb;
+            --bg-card: #ffffff;
+            --bg-subtle: #f8fafc;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --brand-primary: #4f46e5;
+            --brand-primary-hover: #4338ca;
+            --brand-soft: #eef2ff;
+            --border-subtle: #e2e8f0;
+            --success-bg: #f0fdf4;
+            --success-text: #166534;
+            --warn-bg: #fffbeb;
+            --warn-text: #92400e;
+            --danger-bg: #fef2f2;
+            --danger-text: #991b1b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: var(--bg-page);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .main-container {
+            max-width: 1000px;
+            width: 100%;
+            margin: 36px auto 56px;
+            padding: 0 24px;
+            flex: 1;
+        }
+
+        /* Order header card */
+        .order-header {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 18px;
+            padding: 28px;
+            margin-bottom: 22px;
+            box-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.06);
+        }
+
+        .order-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
+            padding-bottom: 18px;
+            border-bottom: 1.5px solid var(--border-subtle);
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .order-title h2 {
+            font-size: 1.75rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            color: var(--text-primary);
+        }
+
+        .status-badge {
+            padding: 6px 16px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .status-pending {
+            background: var(--warn-bg);
+            color: var(--warn-text);
+            border: 1px solid rgba(245, 158, 11, 0.25);
+        }
+        .status-processing {
+            background: var(--brand-soft);
+            color: var(--brand-primary);
+            border: 1px solid rgba(79, 70, 229, 0.2);
+        }
+        .status-shipping {
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid rgba(37, 99, 235, 0.2);
+        }
+        .status-delivered {
+            background: var(--success-bg);
+            color: var(--success-text);
+            border: 1px solid rgba(34, 197, 94, 0.25);
+        }
+        .status-cancelled {
+            background: var(--danger-bg);
+            color: var(--danger-text);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+        }
+
+        /* Meta grid */
+        .order-meta {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 14px;
+        }
+
+        .meta-icon {
+            width: 42px;
+            height: 42px;
+            background: var(--brand-soft);
+            border: 1px solid rgba(79, 70, 229, 0.16);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        .meta-content h4 {
+            color: var(--text-muted);
+            font-size: 0.74rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .meta-content p {
+            color: var(--text-primary);
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        /* Sections */
+        .customer-section,
+        .items-section,
+        .shipping-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 18px;
+            padding: 28px;
+            margin-bottom: 22px;
+            box-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.05);
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1.5px solid var(--border-subtle);
+        }
+
+        /* Customer details */
+        .customer-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .detail-item {
+            padding: 16px 18px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            border-left: 4px solid var(--brand-primary);
+        }
+
+        .detail-label {
+            color: var(--text-muted);
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 6px;
+        }
+
+        .detail-value {
+            color: var(--text-primary);
+            font-size: 1.05rem;
+            font-weight: 700;
+            word-break: break-word;
+        }
+
+        /* Items table */
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 18px;
+        }
+
+        .items-table th {
+            text-align: left;
+            padding: 12px;
+            background: var(--bg-subtle);
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .items-table td {
+            padding: 14px 12px;
+            border-bottom: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            font-size: 0.94rem;
+            font-weight: 500;
+        }
+
+        .items-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .items-table td:last-child,
+        .items-table th:last-child {
+            text-align: right;
+        }
+
+        /* Price summary */
+        .price-summary {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 18px 20px;
+            margin-top: 16px;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px dashed var(--border-subtle);
+            color: var(--text-secondary);
+            font-size: 0.94rem;
+        }
+
+        .price-row:last-child {
+            border-bottom: none;
+        }
+
+        .price-row.total {
+            font-size: 1.18rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            border-top: 1.5px solid var(--border-subtle);
+            margin-top: 8px;
+            padding-top: 14px;
+        }
+
+        /* Address */
+        .address-box {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-subtle);
+            padding: 18px 20px;
+            border-radius: 12px;
+            line-height: 1.65;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        /* Action buttons */
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 24px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            height: 44px;
+            padding: 0 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.94rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background: var(--brand-primary);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+        }
+
+        .btn-primary:hover {
+            background: var(--brand-primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1.5px solid var(--border-subtle);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-subtle);
+            transform: translateY(-1px);
+        }
+
+        .btn-success {
+            background: var(--brand-soft);
+            color: var(--brand-primary);
+            border: 1.5px solid rgba(79, 70, 229, 0.22);
+        }
+
+        .btn-success:hover {
+            background: #e0e7ff;
+            transform: translateY(-1px);
+        }
+
+        /* Empty items */
+        .empty-items {
+            text-align: center;
+            padding: 28px;
+            color: var(--text-muted);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .order-title {
+                flex-direction: column;
+                text-align: center;
+            }
+            .customer-details {
+                grid-template-columns: 1fr;
+            }
+            .action-buttons {
+                flex-direction: column;
+            }
+            .btn {
+                width: 100%;
+            }
+            .items-table {
+                display: block;
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div th:replace="~{fragments/admin-layout :: adminHeader}"></div>
+
+<div class="main-container">
+
+    <!-- ===== ORDER HEADER ===== -->
+    <div class="order-header">
+        <div class="order-title">
+            <h2 th:text="'Order #' + ${order.orderId}">Order #0</h2>
+            <span class="status-badge"
+                  th:classappend="'status-' + ${#strings.toLowerCase(order.orderStatus)}"
+                  th:text="${order.orderStatus}">STATUS</span>
+        </div>
+
+        <div class="order-meta">
+            <div class="meta-item">
+                <div class="meta-icon">📅</div>
+                <div class="meta-content">
+                    <h4>Order Date</h4>
+                    <p th:text="${order.orderDate}">date</p>
+                </div>
+            </div>
+            <div class="meta-item">
+                <div class="meta-icon">💰</div>
+                <div class="meta-content">
+                    <h4>Total Amount</h4>
+                    <p th:text="'₹' + ${#numbers.formatDecimal(order.totalAmount, 1, 2)}">₹0</p>
+                </div>
+            </div>
+            <div class="meta-item">
+                <div class="meta-icon">💳</div>
+                <div class="meta-content">
+                    <h4>Payment Method</h4>
+                    <p th:text="${order.paymentMethod}">Card</p>
+                </div>
+            </div>
+            <div class="meta-item">
+                <div class="meta-icon">💵</div>
+                <div class="meta-content">
+                    <h4>Payment Status</h4>
+                    <p th:text="${order.paymentStatus}">COMPLETED</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== CUSTOMER INFO ===== -->
+    <div class="customer-section">
+        <h3 class="section-title">👤 Customer Information</h3>
+        <div class="customer-details">
+            <div class="detail-item">
+                <div class="detail-label">Customer Name</div>
+                <div class="detail-value"
+                     th:text="${order.userName != null ? order.userName : 'N/A'}">N/A</div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">Customer ID</div>
+                <div class="detail-value" th:text="'#' + ${order.userId}">#0</div>
+            </div>
+            <div class="detail-item">
+                <div class="detail-label">Phone Number</div>
+                <div class="detail-value"
+                     th:text="${order.phone != null and !order.phone.isEmpty() ? order.phone : 'N/A'}">N/A</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== ORDER ITEMS ===== -->
+    <div class="items-section">
+        <h3 class="section-title">🛍️ Order Items</h3>
+
+        <div th:if="${order.items == null or #lists.isEmpty(order.items)}" class="empty-items">
+            <p>No items found for this order.</p>
+        </div>
+
+        <table th:unless="${order.items == null or #lists.isEmpty(order.items)}" class="items-table">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Price</th>
+                    <th>Qty</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="item : ${order.items}">
+                    <td><strong th:text="${item.productName}">Product</strong></td>
+                    <td th:text="'₹' + ${#numbers.formatDecimal(item.price, 1, 2)}">₹0</td>
+                    <td th:text="${item.quantity}">0</td>
+                    <td><strong th:text="'₹' + ${#numbers.formatDecimal(item.subtotal, 1, 2)}">₹0</strong></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="price-summary"
+             th:with="subtotal=${#aggregates.sum(order.items.![subtotal]) ?: 0}">
+            <div class="price-row">
+                <span>Subtotal</span>
+                <span th:text="'₹' + ${#numbers.formatDecimal(subtotal, 1, 2)}">₹0</span>
+            </div>
+            <div class="price-row">
+                <span>Shipping</span>
+                <span th:text="${subtotal >= 500 ? 'FREE' : '₹50.00'}">FREE</span>
+            </div>
+            <div class="price-row">
+                <span>Tax (5%)</span>
+                <span th:text="'₹' + ${#numbers.formatDecimal(subtotal * 0.05, 1, 2)}">₹0</span>
+            </div>
+            <div class="price-row total">
+                <span>Total Amount</span>
+                <span th:text="'₹' + ${#numbers.formatDecimal(order.totalAmount, 1, 2)}">₹0</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== SHIPPING ADDRESS ===== -->
+    <div class="shipping-section">
+        <h3 class="section-title">🚚 Shipping Address</h3>
+        <div class="address-box"
+             th:text="${order.shippingAddress != null ? order.shippingAddress : 'No address provided'}">
+            No address provided
+        </div>
+    </div>
+
+    <!-- ===== ACTIONS ===== -->
+    <div class="action-buttons">
+        <a th:href="@{/admin/orders}" class="btn btn-secondary">← Back to Orders</a>
+        <a th:href="@{/admin/dashboard}" class="btn btn-primary">🏠 Dashboard</a>
+    </div>
+
+</div>
+
+</body>
+</html> 

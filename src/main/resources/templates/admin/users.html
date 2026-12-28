@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management - Admin Panel</title>
+    <style>
+        :root {
+            --bg-page: #f4f6fb;
+            --bg-card: #ffffff;
+            --bg-subtle: #f8fafc;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --brand-primary: #4f46e5;
+            --brand-primary-hover: #4338ca;
+            --brand-soft: #eef2ff;
+            --border-subtle: #e2e8f0;
+            --success-bg: #f0fdf4;
+            --success-text: #166534;
+            --success-border: #22c55e;
+            --danger-bg: #fef2f2;
+            --danger-text: #991b1b;
+            --danger-border: #ef4444;
+            --danger-solid: #dc2626;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: var(--bg-page);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Messages */
+        .message-container {
+            max-width: 1360px;
+            width: 100%;
+            margin: 20px auto 0;
+            padding: 0 24px;
+        }
+
+        .success-message {
+            background: var(--success-bg);
+            color: var(--success-text);
+            padding: 13px 18px;
+            border-radius: 10px;
+            border: 1px solid rgba(34, 197, 94, 0.25);
+            border-left: 4px solid var(--success-border);
+            margin-bottom: 14px;
+            font-weight: 600;
+            font-size: 0.92rem;
+            animation: slideIn 0.25s ease;
+        }
+
+        .error-message {
+            background: var(--danger-bg);
+            color: var(--danger-text);
+            padding: 13px 18px;
+            border-radius: 10px;
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            border-left: 4px solid var(--danger-border);
+            margin-bottom: 14px;
+            font-weight: 600;
+            font-size: 0.92rem;
+            animation: slideIn 0.25s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Main */
+        .main-container {
+            max-width: 1360px;
+            width: 100%;
+            margin: 30px auto 56px;
+            padding: 0 24px;
+            flex: 1;
+        }
+
+        /* Page header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .page-header h2 {
+            font-size: 1.85rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .user-count {
+            background: var(--brand-soft);
+            color: var(--brand-primary);
+            border: 1px solid rgba(79, 70, 229, 0.2);
+            padding: 5px 14px;
+            border-radius: 999px;
+            font-size: 0.84rem;
+            margin-left: 6px;
+            font-weight: 700;
+        }
+
+        /* Search & filter */
+        .search-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 16px 18px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            align-items: center;
+            box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.04);
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+            display: flex;
+            gap: 8px;
+            background: var(--bg-subtle);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 4px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .search-box:focus-within {
+            border-color: var(--brand-primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+        }
+
+        .search-box input {
+            flex: 1;
+            height: 38px;
+            padding: 0 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            color: var(--text-primary);
+            background: transparent;
+            transition: border-color 0.2s ease;
+        }
+
+        .search-box input::placeholder {
+            color: #94a3b8;
+        }
+
+        .search-box input:focus {
+            outline: none;
+        }
+
+        .search-btn {
+            height: 38px;
+            padding: 0 18px;
+            background: var(--brand-primary);
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.88rem;
+            transition: background-color 0.2s ease;
+        }
+
+        .search-btn:hover {
+            background: var(--brand-primary-hover);
+        }
+
+        .status-filter {
+            height: 46px;
+            padding: 0 16px;
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 10px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            min-width: 165px;
+            background: #ffffff;
+            cursor: pointer;
+        }
+
+        .status-filter:focus {
+            outline: none;
+            border-color: var(--brand-primary);
+        }
+
+        /* Table */
+        .table-container {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.06);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 13px 12px;
+            background: var(--bg-subtle);
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 1.5px solid var(--border-subtle);
+        }
+
+        td {
+            padding: 14px 12px;
+            border-bottom: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            vertical-align: middle;
+            font-size: 0.93rem;
+            font-weight: 500;
+        }
+
+        tr:hover td {
+            background: var(--bg-subtle);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* User cell */
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: var(--brand-soft);
+            color: var(--brand-primary);
+            border: 1px solid rgba(79, 70, 229, 0.22);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.95rem;
+            flex-shrink: 0;
+        }
+
+        .user-details h4 {
+            color: var(--text-primary);
+            margin-bottom: 2px;
+            font-size: 0.95rem;
+            font-weight: 700;
+        }
+
+        /* Status badges */
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            display: inline-block;
+            white-space: nowrap;
+        }
+
+        .status-active {
+            background: var(--success-bg);
+            color: var(--success-text);
+            border: 1px solid rgba(34, 197, 94, 0.25);
+        }
+
+        .status-blocked {
+            background: var(--danger-bg);
+            color: var(--danger-text);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+        }
+
+        /* Action buttons */
+        .action-btn {
+            height: 34px;
+            padding: 0 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+        }
+
+        .block-btn {
+            background: var(--danger-bg);
+            color: var(--danger-solid);
+            border: 1px solid rgba(220, 38, 38, 0.22);
+        }
+
+        .block-btn:hover {
+            background: var(--danger-solid);
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        .unblock-btn {
+            background: var(--success-bg);
+            color: var(--success-text);
+            border: 1px solid rgba(34, 197, 94, 0.25);
+        }
+
+        .unblock-btn:hover {
+            background: #16a34a;
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        /* Empty state */
+        .no-data {
+            text-align: center;
+            padding: 56px 20px;
+            color: var(--text-muted);
+        }
+
+        .no-data .icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: var(--brand-soft);
+            font-size: 2.2rem;
+            margin-bottom: 14px;
+        }
+
+        .no-data h3 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .no-data p {
+            color: var(--text-secondary);
+        }
+
+        /* Back link */
+        .back-link {
+            display: inline-block;
+            margin-top: 24px;
+            color: var(--brand-primary);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.2s ease;
+            font-size: 0.92rem;
+        }
+
+        .back-link:hover {
+            color: var(--brand-primary-hover);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        @media (max-width: 768px) {
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .search-section {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .search-box {
+                width: 100%;
+            }
+            .status-filter {
+                width: 100%;
+            }
+            table {
+                display: block;
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div th:replace="~{fragments/admin-layout :: adminHeader}"></div>
+
+<!-- Flash messages -->
+<div class="message-container">
+    <div th:if="${success}" class="success-message" th:text="'✅ ' + ${success}"></div>
+    <div th:if="${error}" class="error-message" th:text="'❌ ' + ${error}"></div>
+</div>
+
+<!-- Main -->
+<div class="main-container">
+
+    <div class="page-header">
+        <h2>
+            👥 User Management
+            <span class="user-count"
+                  th:text="${users != null ? users.size() : 0} + ' users'">0 users</span>
+        </h2>
+    </div>
+
+    <!-- Search & filter -->
+    <div class="search-section">
+        <div class="search-box">
+            <input type="text" id="searchInput"
+                   placeholder="Search users by username..." onkeyup="searchUsers()">
+            <button class="search-btn" onclick="searchUsers()">🔍 Search</button>
+        </div>
+        <select class="status-filter" id="statusFilter" onchange="filterByStatus()">
+            <option value="all">All Users</option>
+            <option value="active">Active Users</option>
+            <option value="blocked">Blocked Users</option>
+        </select>
+    </div>
+
+    <!-- Table -->
+    <div class="table-container">
+
+        <!-- Empty -->
+        <div th:if="${users == null or #lists.isEmpty(users)}" class="no-data">
+            <div class="icon">👥</div>
+            <h3>No Users Found</h3>
+            <p>There are no registered users yet.</p>
+        </div>
+
+        <!-- Users table -->
+        <table th:unless="${users == null or #lists.isEmpty(users)}" id="usersTable">
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Username</th>
+                    <th>User ID</th>
+                    <th>Security Question</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="u : ${users}"
+                    th:attr="data-status=${u.status != null ? u.status : 'active'}">
+                    <td>
+                        <div class="user-info">
+                            <div class="user-avatar"
+                                 th:text="${#strings.substring(u.username, 0, 1).toUpperCase()}">A</div>
+                            <div class="user-details">
+                                <h4 th:text="${u.username}">user</h4>
+                            </div>
+                        </div>
+                    </td>
+                    <td th:text="'@' + ${u.username}">@user</td>
+                    <td th:text="'#' + ${u.userId}">#0</td>
+                    <td th:text="${u.question != null ? u.question : 'Not set'}">Not set</td>
+                    <td>
+                        <span class="status-badge"
+                              th:classappend="${u.status != null and u.status == 'active' ? 'status-active' : 'status-blocked'}"
+                              th:text="${u.status != null and u.status == 'active' ? 'Active' : 'Blocked'}">
+                            Active
+                        </span>
+                    </td>
+                    <td>
+                        <!-- Block button (only if active or null) -->
+                        <form th:if="${u.status == null or u.status == 'active'}"
+                              th:action="@{/admin/users/block}" method="post"
+                              style="display:inline;margin:0;"
+                              onsubmit="return confirm('Block this user? They will not be able to login.');">
+                            <input type="hidden" name="userId" th:value="${u.userId}">
+                            <button type="submit" class="action-btn block-btn">🚫 Block</button>
+                        </form>
+
+                        <!-- Unblock button (only if blocked) -->
+                        <form th:if="${u.status != null and u.status == 'blocked'}"
+                              th:action="@{/admin/users/unblock}" method="post"
+                              style="display:inline;margin:0;"
+                              onsubmit="return confirm('Unblock this user? They will be able to login again.');">
+                            <input type="hidden" name="userId" th:value="${u.userId}">
+                            <button type="submit" class="action-btn unblock-btn">✅ Unblock</button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div style="text-align:center;">
+        <a th:href="@{/admin/dashboard}" class="back-link">← Back to Dashboard</a>
+    </div>
+</div>
+
+<script>
+    function searchUsers() {
+        const filter = (document.getElementById('searchInput').value || '').toUpperCase();
+        document.querySelectorAll('#usersTable tbody tr').forEach(row => {
+            const username = row.cells[1].textContent.toUpperCase();
+            row.style.display = username.includes(filter) ? '' : 'none';
+        });
+    }
+
+    function filterByStatus() {
+        const filter = document.getElementById('statusFilter').value;
+        document.querySelectorAll('#usersTable tbody tr').forEach(row => {
+            row.style.display = (filter === 'all' || row.dataset.status === filter) ? '' : 'none';
+        });
+    }
+
+    document.getElementById('searchInput')?.addEventListener('keyup', e => {
+        if (e.key === 'Enter') searchUsers();
+    });
+
+    // Auto-hide flash messages
+    window.addEventListener('load', () => {
+        document.querySelectorAll('.success-message, .error-message').forEach(el => {
+            setTimeout(() => {
+                el.style.transition = 'opacity 0.5s';
+                el.style.opacity = '0';
+                setTimeout(() => el.style.display = 'none', 500);
+            }, 5000);
+        });
+    });
+</script>
+
+</body>
+</html> 

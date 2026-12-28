@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - ShopCart</title>
+    <style>
+        :root {
+            --bg-page: #f4f6fb;
+            --bg-card: #ffffff;
+            --bg-subtle: #f8fafc;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --brand-primary: #4f46e5;
+            --brand-primary-hover: #4338ca;
+            --brand-soft: #eef2ff;
+            --border-subtle: #e2e8f0;
+            --success-bg: #f0fdf4;
+            --success-text: #166534;
+            --danger-bg: #fef2f2;
+            --danger-text: #991b1b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: var(--bg-page);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Page header */
+        .page-header {
+            background:
+                radial-gradient(circle at 15% 20%, rgba(79, 70, 229, 0.08), transparent 45%),
+                radial-gradient(circle at 85% 80%, rgba(14, 165, 233, 0.08), transparent 45%),
+                #ffffff;
+            border-bottom: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            padding: 44px 20px 64px;
+            text-align: center;
+        }
+
+        .page-header h1 {
+            font-size: 2.25rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            margin-bottom: 8px;
+        }
+
+        .page-header p {
+            font-size: 1.02rem;
+            color: var(--text-secondary);
+        }
+
+        /* Layout */
+        .profile-container {
+            max-width: 1000px;
+            width: 100%;
+            margin: -34px auto 60px;
+            padding: 0 24px;
+            position: relative;
+            z-index: 10;
+            flex: 1;
+        }
+
+        .profile-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 18px;
+            box-shadow: 0 16px 30px -10px rgba(15, 23, 42, 0.07);
+            overflow: hidden;
+        }
+
+        /* Profile header */
+        .profile-header {
+            background: var(--bg-subtle);
+            padding: 36px 28px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .profile-avatar {
+            width: 108px;
+            height: 108px;
+            background: var(--brand-soft);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            border: 2px solid rgba(79, 70, 229, 0.25);
+            box-shadow: 0 8px 18px -6px rgba(79, 70, 229, 0.18);
+        }
+
+        .profile-avatar span {
+            font-size: 2.75rem;
+            color: var(--brand-primary);
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .profile-header h2 {
+            font-size: 1.7rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+
+        .profile-header p {
+            color: var(--text-muted);
+            font-size: 0.94rem;
+            font-weight: 500;
+        }
+
+        .member-badge {
+            display: inline-block;
+            background: var(--brand-soft);
+            color: var(--brand-primary);
+            border: 1px solid rgba(79, 70, 229, 0.2);
+            padding: 5px 16px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            margin-top: 14px;
+            font-weight: 700;
+        }
+
+        /* Content */
+        .profile-content {
+            padding: 32px;
+        }
+
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-subtle);
+            padding: 20px;
+            border-radius: 14px;
+            text-align: center;
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            border-color: #c7d2fe;
+            box-shadow: 0 10px 20px -8px rgba(15, 23, 42, 0.06);
+        }
+
+        .stat-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: var(--brand-soft);
+            font-size: 1.35rem;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 1.65rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.86rem;
+            font-weight: 600;
+        }
+
+        /* Sections */
+        .profile-section {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 22px;
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1.5px solid var(--border-subtle);
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -1.5px;
+            left: 0;
+            width: 56px;
+            height: 2.5px;
+            background: var(--brand-primary);
+            border-radius: 999px;
+        }
+
+        /* Info grid */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 16px;
+        }
+
+        .info-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            padding: 16px 18px;
+            border-radius: 12px;
+        }
+
+        .info-label {
+            color: var(--brand-primary);
+            font-size: 0.76rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 7px;
+            font-weight: 700;
+        }
+
+        .info-value {
+            font-size: 1.04rem;
+            color: var(--text-primary);
+            font-weight: 600;
+            word-break: break-word;
+        }
+
+        .security-badge {
+            display: inline-block;
+            background: var(--success-bg);
+            color: var(--success-text);
+            border: 1px solid rgba(34, 197, 94, 0.25);
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: capitalize;
+        }
+
+        .security-badge.blocked {
+            background: var(--danger-bg);
+            color: var(--danger-text);
+            border-color: rgba(239, 68, 68, 0.25);
+        }
+
+        /* Security item */
+        .security-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 18px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            margin-bottom: 12px;
+            gap: 14px;
+        }
+
+        .security-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .security-info h4 {
+            color: var(--text-primary);
+            margin-bottom: 4px;
+            font-size: 0.98rem;
+            font-weight: 700;
+        }
+
+        .security-info p {
+            color: var(--text-secondary);
+            font-size: 0.88rem;
+        }
+
+        .edit-btn {
+            background: var(--brand-soft);
+            border: 1.5px solid rgba(79, 70, 229, 0.22);
+            color: var(--brand-primary);
+            padding: 8px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.88rem;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .edit-btn:hover {
+            background: var(--brand-primary);
+            color: #ffffff;
+            border-color: var(--brand-primary);
+        }
+
+        /* Action buttons */
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 24px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.94rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background: var(--brand-primary);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+        }
+
+        .btn-primary:hover {
+            background: var(--brand-primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+            border: 1.5px solid var(--border-subtle);
+        }
+
+        .btn-secondary:hover {
+            background: #f1f5f9;
+            transform: translateY(-1px);
+        }
+
+        @media (max-width: 600px) {
+            .page-header h1 {
+                font-size: 1.8rem;
+            }
+            .profile-header {
+                padding: 28px 20px;
+            }
+            .profile-avatar {
+                width: 92px;
+                height: 92px;
+            }
+            .profile-avatar span {
+                font-size: 2.35rem;
+            }
+            .profile-header h2 {
+                font-size: 1.45rem;
+            }
+            .profile-content {
+                padding: 20px;
+            }
+            .security-item {
+                flex-direction: column;
+                text-align: center;
+            }
+            .action-buttons {
+                flex-direction: column;
+            }
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== SHARED NAVBAR ===== -->
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<!-- ===== PAGE HEADER ===== -->
+<section class="page-header">
+    <h1>My Profile</h1>
+    <p>Account information</p>
+</section>
+
+<!-- ===== PROFILE CONTAINER ===== -->
+<div class="profile-container">
+    <div class="profile-card">
+
+        <!-- Profile header -->
+        <div class="profile-header">
+            <div class="profile-avatar">
+                <span th:text="${#strings.substring(#authentication.principal.username, 0, 1).toUpperCase()}">A</span>
+            </div>
+            <h2 sec:authentication="principal.username">User</h2>
+            <p>Member since 2025</p>
+            <span class="member-badge">✨ Premium Member</span>
+        </div>
+
+        <!-- Content -->
+        <div class="profile-content">
+
+            <!-- Account stats -->
+            <div class="stats-grid"
+                 th:with="totalOrders=${orderCount != null ? orderCount : 0},
+                          totalSpent=${totalSpent != null ? totalSpent : 0}">
+                <div class="stat-card">
+                    <div class="stat-icon">📦</div>
+                    <div class="stat-value" th:text="${totalOrders}">0</div>
+                    <div class="stat-label">Total Orders</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">💰</div>
+                    <div class="stat-value" th:text="'₹' + ${#numbers.formatDecimal(totalSpent, 1, 2)}">₹0</div>
+                    <div class="stat-label">Total Spent</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-value">Active</div>
+                    <div class="stat-label">Account Status</div>
+                </div>
+            </div>
+
+            <!-- Account information -->
+            <div class="profile-section">
+                <h3 class="section-title">Account Information</h3>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-label">👤 Username</div>
+                        <div class="info-value" sec:authentication="principal.username">user</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">🔒 Security Question</div>
+                        <div class="info-value"
+                             th:text="${user != null and user.question != null ? user.question : 'Not set'}">Not set</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">✅ Account Status</div>
+                        <div class="info-value">
+                            <span class="security-badge"
+                                  th:classappend="${user != null and user.status == 'blocked' ? 'blocked' : ''}"
+                                  th:text="${user != null and user.status != null ? user.status : 'active'}">active</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Security -->
+            <div class="profile-section">
+                <h3 class="section-title">Security</h3>
+                <div class="security-item">
+                    <div class="security-info">
+                        <h4>🔑 Password</h4>
+                        <p>Your password is securely encrypted with BCrypt</p>
+                    </div>
+                    <a th:href="@{/forgotPassword}" class="edit-btn">Reset Password</a>
+                </div>
+                <div class="security-item">
+                    <div class="security-info">
+                        <h4>🛡️ Security Question</h4>
+                        <p>Used for password recovery</p>
+                    </div>
+                    <span class="security-badge" th:text="${user != null and user.question != null ? 'Configured' : 'Not set'}">Configured</span>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="action-buttons">
+                <a th:href="@{/orders}" class="btn btn-primary">📦 View My Orders</a>
+                <a th:href="@{/Products}" class="btn btn-secondary">🛍️ Continue Shopping</a>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- ===== SHARED FOOTER ===== -->
+<div th:replace="~{fragments/layout :: footer}"></div>
+
+</body>
+</html>

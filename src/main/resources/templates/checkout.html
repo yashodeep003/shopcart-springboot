@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - ShopCart</title>
+    <style>
+        :root {
+            --bg-page: #f4f6fb;
+            --bg-card: #ffffff;
+            --bg-subtle: #f8fafc;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --brand-primary: #4f46e5;
+            --brand-primary-hover: #4338ca;
+            --brand-soft: #eef2ff;
+            --border-subtle: #e2e8f0;
+            --error-bg: #fef2f2;
+            --error-text: #991b1b;
+            --error-border: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: var(--bg-page);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Page header */
+        .page-header {
+            background:
+                radial-gradient(circle at 15% 20%, rgba(79, 70, 229, 0.08), transparent 45%),
+                radial-gradient(circle at 85% 80%, rgba(14, 165, 233, 0.08), transparent 45%),
+                #ffffff;
+            border-bottom: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            padding: 44px 20px 58px;
+            text-align: center;
+        }
+
+        .page-header h1 {
+            font-size: 2.25rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            margin-bottom: 8px;
+        }
+
+        .page-header p {
+            font-size: 1.02rem;
+            color: var(--text-secondary);
+        }
+
+        /* Layout */
+        .checkout-container {
+            max-width: 1180px;
+            width: 100%;
+            margin: -24px auto 56px;
+            padding: 0 24px;
+            position: relative;
+            z-index: 10;
+            flex: 1;
+        }
+
+        .checkout-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.6fr;
+            gap: 28px;
+        }
+
+        /* Order summary */
+        .order-summary {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.06);
+            height: fit-content;
+            position: sticky;
+            top: 96px;
+        }
+
+        .summary-title {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 18px;
+            padding-bottom: 14px;
+            border-bottom: 1.5px solid var(--border-subtle);
+        }
+
+        .summary-items {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 14px;
+            padding-right: 6px;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 13px 0;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+
+        .item-details {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .item-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            margin-bottom: 3px;
+        }
+
+        .item-meta {
+            font-size: 0.84rem;
+            color: var(--text-muted);
+        }
+
+        .item-price {
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-left: 14px;
+            white-space: nowrap;
+        }
+
+        .price-breakdown {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 16px;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            color: var(--text-secondary);
+            font-size: 0.93rem;
+        }
+
+        .price-row.total {
+            font-size: 1.18rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            border-top: 1.5px solid var(--border-subtle);
+            margin-top: 10px;
+            padding-top: 14px;
+        }
+
+        /* Form */
+        .checkout-form {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 36px;
+            box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.06);
+        }
+
+        .form-title {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-section {
+            margin-bottom: 28px;
+            padding-bottom: 28px;
+            border-bottom: 1.5px solid var(--border-subtle);
+        }
+
+        .form-section:last-of-type {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .section-header h3 {
+            font-size: 1.08rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .section-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--brand-soft);
+            border: 1px solid rgba(79, 70, 229, 0.18);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--brand-primary);
+            font-size: 1.05rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 7px;
+            color: var(--text-primary);
+            font-weight: 600;
+            font-size: 0.88rem;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            height: 44px;
+            padding: 0 14px;
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 10px;
+            font-size: 0.95rem;
+            color: var(--text-primary);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            background: #ffffff;
+        }
+
+        .form-group input::placeholder {
+            color: #94a3b8;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--brand-primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+        }
+
+        .form-group input:hover,
+        .form-group select:hover {
+            border-color: #cbd5e1;
+        }
+
+        /* Error display */
+        .field-error {
+            color: var(--error-border);
+            font-size: 12px;
+            font-weight: 500;
+            margin-top: 5px;
+            min-height: 16px;
+        }
+
+        .error-banner {
+            background: var(--error-bg);
+            color: var(--error-text);
+            padding: 13px 16px;
+            border-radius: 10px;
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            border-left: 4px solid var(--error-border);
+            margin-bottom: 20px;
+            font-size: 0.92rem;
+            font-weight: 500;
+        }
+
+        /* Submit button */
+        .proceed-btn {
+            width: 100%;
+            padding: 15px 20px;
+            background: var(--brand-primary);
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.02rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 12px;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+            transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .proceed-btn:hover {
+            background: var(--brand-primary-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.32);
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 16px;
+            color: var(--brand-primary);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.92rem;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        @media (max-width: 968px) {
+            .checkout-grid {
+                grid-template-columns: 1fr;
+            }
+            .order-summary {
+                position: static;
+            }
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .page-header h1 {
+                font-size: 1.8rem;
+            }
+            .checkout-form {
+                padding: 24px 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== SHARED NAVBAR ===== -->
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<!-- ===== PAGE HEADER ===== -->
+<section class="page-header">
+    <h1>Checkout</h1>
+    <p>Complete your purchase</p>
+</section>
+
+<!-- ===== CHECKOUT CONTENT ===== -->
+<div class="checkout-container">
+    <div class="checkout-grid">
+
+        <!-- ===== ORDER SUMMARY (LEFT) ===== -->
+        <div class="order-summary">
+            <h2 class="summary-title">📋 Order Summary</h2>
+
+            <div class="summary-items">
+                <div class="summary-item" th:each="item : ${cart}">
+                    <div class="item-details">
+                        <div class="item-name" th:text="${item.product.pName}">Product</div>
+                        <div class="item-meta"
+                             th:text="'Qty: ' + ${item.quantity} + ' × ₹' + ${#numbers.formatDecimal(item.product.pPrice, 1, 2)}">
+                            Qty: 1 × ₹0.00
+                        </div>
+                    </div>
+                    <div class="item-price"
+                         th:text="'₹' + ${#numbers.formatDecimal(item.subtotal, 1, 2)}">₹0.00</div>
+                </div>
+            </div>
+
+            <div class="price-breakdown">
+                <div class="price-row">
+                    <span>Subtotal</span>
+                    <span th:text="'₹' + ${#numbers.formatDecimal(subtotal, 1, 2)}">₹0.00</span>
+                </div>
+                <div class="price-row">
+                    <span>Shipping</span>
+                    <span th:text="${shipping == 0 ? 'FREE' : '₹' + #numbers.formatDecimal(shipping, 1, 2)}">FREE</span>
+                </div>
+                <div class="price-row">
+                    <span>Tax (5%)</span>
+                    <span th:text="'₹' + ${#numbers.formatDecimal(tax, 1, 2)}">₹0.00</span>
+                </div>
+                <div class="price-row total">
+                    <span>Total</span>
+                    <span th:text="'₹' + ${#numbers.formatDecimal(total, 1, 2)}">₹0.00</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== SHIPPING FORM (RIGHT) ===== -->
+        <div class="checkout-form">
+            <h2 class="form-title">✏️ Shipping Information</h2>
+
+            <!-- Server-side error -->
+            <div th:if="${error}" class="error-banner" th:text="${error}"></div>
+
+            <form th:action="@{/checkout}" method="post" id="checkoutForm">
+
+                <!-- Personal Details -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <div class="section-icon">👤</div>
+                        <h3>Personal Details</h3>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="firstName">First Name *</label>
+                            <input type="text" id="firstName" name="firstName"
+                                   th:value="${#authentication.principal.username}"
+                                   onblur="validateFirstName()" required>
+                            <div id="firstNameError" class="field-error"></div>
+                        </div>
+                        <div class="form-group">
+                            <label for="lastName">Last Name *</label>
+                            <input type="text" id="lastName" name="lastName"
+                                   placeholder="Enter last name"
+                                   onblur="validateLastName()" required>
+                            <div id="lastNameError" class="field-error"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="email">Email Address *</label>
+                            <input type="email" id="email" name="email"
+                                   th:value="${#authentication.principal.username} + '@example.com'"
+                                   onblur="validateEmail()" required>
+                            <div id="emailError" class="field-error"></div>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Phone Number *</label>
+                            <input type="tel" id="phone" name="phone"
+                                   placeholder="10-digit number" maxlength="10"
+                                   onblur="validatePhone()" required>
+                            <div id="phoneError" class="field-error"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Shipping Address -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <div class="section-icon">🏠</div>
+                        <h3>Shipping Address</h3>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="address">Street Address *</label>
+                        <input type="text" id="address" name="address"
+                               placeholder="123 Main Street"
+                               onblur="validateAddress()" required>
+                        <div id="addressError" class="field-error"></div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="city">City *</label>
+                            <input type="text" id="city" name="city"
+                                   placeholder="Mumbai"
+                                   onblur="validateCity()" required>
+                            <div id="cityError" class="field-error"></div>
+                        </div>
+                        <div class="form-group">
+                            <label for="state">State *</label>
+                            <input type="text" id="state" name="state"
+                                   placeholder="Maharashtra"
+                                   onblur="validateState()" required>
+                            <div id="stateError" class="field-error"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="pincode">Pin Code *</label>
+                            <input type="text" id="pincode" name="pincode"
+                                   placeholder="6-digit pincode" maxlength="6"
+                                   onblur="validatePincode()" required>
+                            <div id="pincodeError" class="field-error"></div>
+                        </div>
+                        <div class="form-group">
+                            <label for="country">Country *</label>
+                            <select id="country" name="country" required>
+                                <option value="India" selected>India</option>
+                                <option value="USA">USA</option>
+                                <option value="UK">UK</option>
+                                <option value="Canada">Canada</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="proceed-btn">
+                    🔒 Proceed to Payment • <span th:text="'₹' + ${#numbers.formatDecimal(total, 1, 2)}">₹0.00</span>
+                </button>
+
+                <a th:href="@{/cart}" class="back-link">← Return to Cart</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ===== SHARED FOOTER ===== -->
+<div th:replace="~{fragments/layout :: footer}"></div>
+
+<!-- ===== VALIDATION JS ===== -->
+<script>
+    function setError(id, message) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = message;
+    }
+
+    function validateFirstName() {
+        const v = document.getElementById('firstName').value.trim();
+        setError('firstNameError', v === '' ? 'First name is required' : '');
+        return v !== '';
+    }
+    function validateLastName() {
+        const v = document.getElementById('lastName').value.trim();
+        setError('lastNameError', v === '' ? 'Last name is required' : '');
+        return v !== '';
+    }
+    function validateEmail() {
+        const v = document.getElementById('email').value.trim();
+        const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+        setError('emailError', ok ? '' : 'Enter a valid email');
+        return ok;
+    }
+    function validatePhone() {
+        const v = document.getElementById('phone').value.trim();
+        const ok = /^[0-9]{10}$/.test(v);
+        setError('phoneError', ok ? '' : 'Enter a valid 10-digit phone number');
+        return ok;
+    }
+    function validateAddress() {
+        const v = document.getElementById('address').value.trim();
+        setError('addressError', v === '' ? 'Address is required' : '');
+        return v !== '';
+    }
+    function validateCity() {
+        const v = document.getElementById('city').value.trim();
+        setError('cityError', v === '' ? 'City is required' : '');
+        return v !== '';
+    }
+    function validateState() {
+        const v = document.getElementById('state').value.trim();
+        setError('stateError', v === '' ? 'State is required' : '');
+        return v !== '';
+    }
+    function validatePincode() {
+        const v = document.getElementById('pincode').value.trim();
+        const ok = /^[0-9]{6}$/.test(v);
+        setError('pincodeError', ok ? '' : 'Enter a valid 6-digit pincode');
+        return ok;
+    }
+
+    document.getElementById('checkoutForm').addEventListener('submit', function(e) {
+        const valid = [
+            validateFirstName(),
+            validateLastName(),
+            validateEmail(),
+            validatePhone(),
+            validateAddress(),
+            validateCity(),
+            validateState(),
+            validatePincode()
+        ].every(Boolean);
+
+        if (!valid) {
+            e.preventDefault();
+            const firstError = document.querySelector('.field-error:not(:empty)');
+            if (firstError) firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    });
+</script>
+
+</body>
+</html>

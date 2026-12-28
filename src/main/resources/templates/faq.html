@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAQs - ShopCart</title>
+    <style>
+        :root {
+            --bg-page: #f4f6fb;
+            --bg-card: #ffffff;
+            --bg-subtle: #f8fafc;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --brand-primary: #4f46e5;
+            --brand-primary-hover: #4338ca;
+            --brand-soft: #eef2ff;
+            --border-subtle: #e2e8f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: var(--bg-page);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .page-header {
+            background:
+                radial-gradient(circle at 15% 20%, rgba(79, 70, 229, 0.08), transparent 45%),
+                radial-gradient(circle at 85% 80%, rgba(14, 165, 233, 0.08), transparent 45%),
+                #ffffff;
+            border-bottom: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            padding: 52px 20px;
+            text-align: center;
+        }
+
+        .page-header h1 {
+            font-size: 2.4rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            margin-bottom: 10px;
+        }
+
+        .page-header p {
+            font-size: 1.05rem;
+            color: var(--text-secondary);
+        }
+
+        .main-content {
+            max-width: 1000px;
+            width: 100%;
+            margin: 36px auto 60px;
+            padding: 0 24px;
+            flex: 1;
+        }
+
+        /* Search */
+        .faq-search {
+            background: var(--bg-card);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 5px;
+            display: flex;
+            margin-bottom: 22px;
+            box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.06);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .faq-search:focus-within {
+            border-color: var(--brand-primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+        }
+
+        .faq-search input {
+            flex: 1;
+            padding: 11px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.96rem;
+            color: var(--text-primary);
+            background: transparent;
+            outline: none;
+        }
+
+        .faq-search input::placeholder {
+            color: #94a3b8;
+        }
+
+        .faq-search button {
+            padding: 10px 22px;
+            background: var(--brand-primary);
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.92rem;
+            font-weight: 600;
+            transition: background-color 0.2s ease;
+        }
+
+        .faq-search button:hover {
+            background: var(--brand-primary-hover);
+        }
+
+        /* Categories */
+        .faq-categories {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 26px;
+        }
+
+        .category-btn {
+            padding: 8px 18px;
+            border: 1.5px solid var(--border-subtle);
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            border-radius: 999px;
+            cursor: pointer;
+            font-size: 0.88rem;
+            transition: all 0.2s ease;
+            font-weight: 600;
+        }
+
+        .category-btn:hover {
+            border-color: var(--brand-primary);
+            color: var(--brand-primary);
+        }
+
+        .category-btn.active {
+            background: var(--brand-primary);
+            color: #ffffff;
+            border-color: var(--brand-primary);
+        }
+
+        /* FAQ section */
+        .faq-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.05);
+            margin-bottom: 22px;
+        }
+
+        .faq-section h2 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            position: relative;
+            padding-bottom: 12px;
+        }
+
+        .faq-section h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 52px;
+            height: 3.5px;
+            background: var(--brand-primary);
+            border-radius: 999px;
+        }
+
+        .faq-item {
+            border-bottom: 1px solid var(--border-subtle);
+            margin-bottom: 10px;
+        }
+
+        .faq-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+
+        .faq-question {
+            padding: 15px 18px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+            margin-bottom: 8px;
+        }
+
+        .faq-question:hover {
+            background: var(--brand-soft);
+            border-color: rgba(79, 70, 229, 0.2);
+        }
+
+        .faq-question h3 {
+            font-size: 0.98rem;
+            color: var(--text-primary);
+            font-weight: 600;
+            flex: 1;
+            padding-right: 14px;
+        }
+
+        .faq-question .icon {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--brand-primary);
+            transition: transform 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .faq-question.active .icon {
+            transform: rotate(45deg);
+        }
+
+        .faq-answer {
+            padding: 4px 18px 16px;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            display: none;
+            font-size: 0.93rem;
+        }
+
+        .faq-answer.show {
+            display: block;
+            animation: fadeIn 0.2s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .faq-answer p {
+            margin-bottom: 8px;
+        }
+
+        .faq-answer ul, .faq-answer ol {
+            margin-left: 20px;
+            margin-bottom: 8px;
+        }
+
+        .faq-answer li {
+            margin-bottom: 5px;
+        }
+
+        /* Help section */
+        .help-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            border-radius: 18px;
+            padding: 40px 28px;
+            text-align: center;
+            margin-top: 28px;
+            box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.06);
+        }
+
+        .help-section h2 {
+            font-size: 1.65rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 10px;
+        }
+
+        .help-section p {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-bottom: 22px;
+        }
+
+        .help-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .help-btn {
+            padding: 12px 24px;
+            background: var(--brand-primary);
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.94rem;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+            transition: background-color 0.2s ease, transform 0.15s ease;
+        }
+
+        .help-btn:hover {
+            background: var(--brand-primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .help-btn.outline {
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+            border: 1.5px solid var(--border-subtle);
+            box-shadow: none;
+        }
+
+        .help-btn.outline:hover {
+            background: #f1f5f9;
+            color: var(--text-primary);
+        }
+
+        /* No results */
+        .no-results {
+            text-align: center;
+            padding: 48px 20px;
+            color: var(--text-muted);
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+        }
+
+        .no-results .icon {
+            font-size: 2.8rem;
+            margin-bottom: 12px;
+            opacity: 0.7;
+        }
+
+        @media (max-width: 600px) {
+            .page-header h1 {
+                font-size: 1.9rem;
+            }
+            .faq-search {
+                flex-direction: column;
+                border-radius: 12px;
+            }
+            .faq-search button {
+                border-radius: 8px;
+                margin-top: 4px;
+            }
+            .help-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== SHARED NAVBAR ===== -->
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<!-- ===== PAGE HEADER ===== -->
+<section class="page-header">
+    <h1>Frequently Asked Questions</h1>
+    <p>Find answers to common questions</p>
+</section>
+
+<!-- ===== MAIN ===== -->
+<div class="main-content">
+
+    <!-- Search -->
+    <div class="faq-search">
+        <input type="text" id="faqSearch" placeholder="Search FAQs..." onkeyup="searchFAQs()">
+        <button onclick="searchFAQs()">🔍 Search</button>
+    </div>
+
+    <!-- Category filter -->
+    <div class="faq-categories">
+        <button class="category-btn active" onclick="filterCategory('all', event)">All</button>
+        <button class="category-btn" onclick="filterCategory('orders', event)">Orders</button>
+        <button class="category-btn" onclick="filterCategory('shipping', event)">Shipping</button>
+        <button class="category-btn" onclick="filterCategory('returns', event)">Returns</button>
+        <button class="category-btn" onclick="filterCategory('payment', event)">Payment</button>
+        <button class="category-btn" onclick="filterCategory('account', event)">Account</button>
+    </div>
+
+    <!-- ============ ORDERS ============ -->
+    <div class="faq-section" data-category="orders">
+        <h2>📦 Orders &amp; Purchases</h2>
+
+        <div class="faq-item">
+            <div class="faq-question" onclick="toggleAnswer(this)">
+                <h3>How do I place an order?</h3>
+                <span class="icon">+</span>
+            </div>
+            <div class="faq-answer">
+                <p>Placing an order is easy:</p>
+                <ul>
+                    <li>Browse products and add items to your cart</li>
+                    <li>Review your cart and proceed to checkout</li>
+                    <li>Enter shipping and payment information</li>
+                    <li>Confirm your order</li>
+                </ul>
+                <p>You'll receive an order confirmation email once your order is placed.</p>
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-question" onclick="toggleAnswer(this)">
+                <h3>Can I modify or cancel my order?</h3>
+                <span class="icon">+</span>
+            </div>
+            <div class="faq-answer">
+                <p>You can modify or cancel your order within 1 hour of placing it. After that, orders are processed and cannot be changed. Contact our support team immediately for assistance.</p>
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-question" onclick="toggleAnswer(this)">
+                <h3>How can I track my order?</h3>
+                <span class="icon">+</span>
+            </div>
+            <div class="faq-answer">
+                <p>Once your order ships, you'll receive a tracking number via email. You can also track your order by logging into your account and visiting the "My Orders" section.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ SHIPPING ============ -->
+    <div class="faq-section" data-category="shipping">
+        <h2>🚚 Shipping &amp; Delivery</h2>
+
+        <div class="faq-item">
+            <div class="faq-question" onclick="toggleAnswer(this)">
+                <h3>What are your shipping options?</h3>
+                <span class="icon">+</span>
+            </div>
+            <div class="faq-answer">
+                <p>We offer several shipping options:</p>
+                <ul>
+                    <li>Standard Shipping (3–5 business days) — Free on orders over ₹500</li>
+                    <li>Express Shipping (1–2 business days) — ₹100 flat rate</li>
+                    <li>Same Day Delivery (available in select cities) — ₹200</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-question" onclick="toggleAnswer(this)">
+                <h3>Do you ship internationally?</h3>
+                <span class="icon">+</span>
+            </div>
+            <div class="faq-answer">
+                <p>Currently, we ship only within India. We are working on expanding to international destinations soon. Stay tuned for updates!</p>
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-question" onclick="toggleAnswer(this)">
+                <h3>What if my order is delayed?</h3>
+                <span class="icon">+</span>
+            </div>
+            <div class="faq-answer">
+                <p>If your order is delayed beyond the estimated delivery date, please contact our support team with your order ID. We'll investigate and keep you updated on the status.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ RETURNS ============ -->
+    <div class="faq-section" data-category="returns">
+        <h2>🔄 Returns &amp; Refunds</h2>
+
+        <div class="faq-item">
+            <div class="faq-question" onclick="toggleAnswer(this)">
+                <h3>What is your return policy?</h3>
+                <span class="icon">+</span>
+            </div>
+            <div class="faq-answer">
+                <p>We offer a 30-day return policy on most items. Products must be:</p>
+                <ul>
+                    <li>Unused and in original condition</li>
+                    <li>In original packaging with tags attached</li>
+                    <li>Accompanied by the original receipt</li>
+                </ul>
+                <p>Certain items (like hygiene products) cannot be returned.</p>
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-question" onclick="toggleAnswer(this)">
+                <h3>How long do refunds take?</h3>
+                <span class="icon">+</span>
+            </div>
+            <div class="faq-answer">
+                <p>Refunds are processed within 7–10 business days after we receive and inspect the returned item. The amount will be credited to your original payment method.</p>
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-question" onclick="toggleAnswer(this)">
+                <h3>How do I initiate a return?</h3>
+                <span class="icon">+</span>
+            </div>
+            <div class="faq-answer">
+                <ol>
+                    <li>Log into your account and go to "My Orders"</li>
+                    <li>Select the order and click "Return"</li>
+                    <li>Choose the reason and print the return label</li>
+                    <li>Pack the item securely and ship it to our returns center</li>
+                    <li>We'll notify you once it's received</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ PAYMENT ============ -->
+    <div class="faq-section" data-category="payment">
+        <h2>💳 Payment</h2>
+
+        <div class="faq-item">
+            <div class="faq-question" onclick="toggleAnswer(this)">
+                <h3>What payment methods do you accept?</h3>
+                <span class="icon">+</span>
+            </div>
+            <div class="faq-answer">
+                <p>We accept the following payment methods:</p>
+                <ul>
+                    <li>Credit &amp; Debit Cards (Visa, Mastercard, RuPay)</li>
+                    <li>UPI (Google Pay, PhonePe, Paytm, Amazon Pay)</li>
+                    <li>Cash on Delivery (COD) for orders under ₹10,000</li>
+                    <li>Net Banking</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-question" onclick="toggleAnswer(this)">
+                <h3>Is my payment information secure?</h3>
+                <span class="icon">+</span>
+            </div>
+            <div class="faq-answer">
+                <p>Yes, absolutely. We use industry-standard SSL encryption and never store your card details on our servers. All payments are processed through secure, PCI-compliant payment gateways.</p>
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-question" onclick="toggleAnswer(this)">
+                <h3>Do you charge any convenience fees?</h3>
+                <span class="icon">+</span>
+            </div>
+            <div class="faq-answer">
+                <p>No convenience fees are charged for online payments. However, a small fee (₹20) may be added for Cash on Delivery orders.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ ACCOUNT ============ -->
+    <div class="faq-section" data-category="account">
+        <h2>👤 Account &amp; Security</h2>
+
+        <div class="faq-item">
+            <div class="faq-question" onclick="toggleAnswer(this)">
+                <h3>How do I create an account?</h3>
+                <span class="icon">+</span>
+            </div>
+            <div class="faq-answer">
+                <p>Click "Sign Up" on the login page, fill in your details (username, password, security question), and you're ready to shop!</p>
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-question" onclick="toggleAnswer(this)">
+                <h3>I forgot my password. What do I do?</h3>
+                <span class="icon">+</span>
+            </div>
+            <div class="faq-answer">
+                <p>On the login page, click "Forgot Password". Answer your security question correctly, and you'll be able to reset your password.</p>
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-question" onclick="toggleAnswer(this)">
+                <h3>How do I update my profile?</h3>
+                <span class="icon">+</span>
+            </div>
+            <div class="faq-answer">
+                <p>Log into your account and go to "My Profile" to view your account information. To change your password, use the "Reset Password" option.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ NO RESULTS ============ -->
+    <div id="noResults" class="no-results" style="display:none;">
+        <div class="icon">🔍</div>
+        <h3>No results found</h3>
+        <p style="color:#94a3b8;margin-top:8px;">Try different keywords or browse the categories above.</p>
+    </div>
+
+    <!-- ============ HELP ============ -->
+    <div class="help-section">
+        <h2>Still Have Questions?</h2>
+        <p>Our support team is here to help you 24/7</p>
+        <div class="help-buttons">
+            <a th:href="@{/contact}" class="help-btn">📧 Contact Us</a>
+            <a href="tel:+911234567890" class="help-btn outline">📞 Call Support</a>
+        </div>
+    </div>
+
+</div>
+
+<!-- ===== SHARED FOOTER ===== -->
+<div th:replace="~{fragments/layout :: footer}"></div>
+
+<script>
+    function toggleAnswer(el) {
+        el.classList.toggle('active');
+        const answer = el.nextElementSibling;
+        answer.classList.toggle('show');
+    }
+
+    function searchFAQs() {
+        const term = (document.getElementById('faqSearch').value || '').toLowerCase().trim();
+        let visible = 0;
+
+        document.querySelectorAll('.faq-section').forEach(section => {
+            let sectionHasMatch = false;
+            section.querySelectorAll('.faq-item').forEach(item => {
+                const q = item.querySelector('.faq-question h3').textContent.toLowerCase();
+                const a = item.querySelector('.faq-answer').textContent.toLowerCase();
+                const match = q.includes(term) || a.includes(term);
+                item.style.display = match ? '' : 'none';
+                if (match) sectionHasMatch = true;
+            });
+            section.style.display = sectionHasMatch || term === '' ? '' : 'none';
+            if (sectionHasMatch || term === '') visible++;
+        });
+
+        document.getElementById('noResults').style.display =
+            (visible === 0 && term !== '') ? 'block' : 'none';
+    }
+
+    function filterCategory(cat, event) {
+        document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+        event.currentTarget.classList.add('active');
+
+        document.querySelectorAll('.faq-section').forEach(s => {
+            s.style.display = (cat === 'all' || s.dataset.category === cat) ? '' : 'none';
+        });
+        document.getElementById('noResults').style.display = 'none';
+        document.getElementById('faqSearch').value = '';
+    }
+</script>
+
+</body>
+</html> 

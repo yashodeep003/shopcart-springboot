@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Products - Admin Panel</title>
+    <style>
+        :root {
+            --bg-page: #f4f6fb;
+            --bg-card: #ffffff;
+            --bg-subtle: #f8fafc;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --brand-primary: #4f46e5;
+            --brand-primary-hover: #4338ca;
+            --brand-soft: #eef2ff;
+            --border-subtle: #e2e8f0;
+            --success-bg: #f0fdf4;
+            --success-text: #166534;
+            --success-border: #22c55e;
+            --warn-bg: #fffbeb;
+            --warn-text: #92400e;
+            --danger-bg: #fef2f2;
+            --danger-text: #991b1b;
+            --danger-border: #ef4444;
+            --danger-solid: #dc2626;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: var(--bg-page);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Messages */
+        .message-container {
+            max-width: 1360px;
+            width: 100%;
+            margin: 20px auto 0;
+            padding: 0 24px;
+        }
+
+        .success-message {
+            background: var(--success-bg);
+            color: var(--success-text);
+            padding: 13px 18px;
+            border-radius: 10px;
+            border: 1px solid rgba(34, 197, 94, 0.25);
+            border-left: 4px solid var(--success-border);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            font-size: 0.92rem;
+            animation: slideIn 0.25s ease;
+        }
+
+        .error-message {
+            background: var(--danger-bg);
+            color: var(--danger-text);
+            padding: 13px 18px;
+            border-radius: 10px;
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            border-left: 4px solid var(--danger-border);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            font-size: 0.92rem;
+            animation: slideIn 0.25s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Main */
+        .main-container {
+            max-width: 1360px;
+            width: 100%;
+            margin: 30px auto 56px;
+            padding: 0 24px;
+            flex: 1;
+        }
+
+        /* Header */
+        .header-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header-actions h2 {
+            font-size: 1.85rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .product-count {
+            background: var(--brand-soft);
+            color: var(--brand-primary);
+            border: 1px solid rgba(79, 70, 229, 0.2);
+            padding: 5px 14px;
+            border-radius: 999px;
+            font-size: 0.84rem;
+            margin-left: 6px;
+            font-weight: 700;
+        }
+
+        .add-btn {
+            background: var(--brand-primary);
+            color: #ffffff;
+            height: 42px;
+            padding: 0 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+            transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            font-size: 0.92rem;
+        }
+
+        .add-btn:hover {
+            background: var(--brand-primary-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.32);
+        }
+
+        /* Filter */
+        .filter-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 16px 18px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            align-items: center;
+            box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.04);
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+            display: flex;
+            gap: 8px;
+            background: var(--bg-subtle);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 4px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .search-box:focus-within {
+            border-color: var(--brand-primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+        }
+
+        .search-box input {
+            flex: 1;
+            height: 38px;
+            padding: 0 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            color: var(--text-primary);
+            background: transparent;
+            transition: border-color 0.2s ease;
+        }
+
+        .search-box input::placeholder {
+            color: #94a3b8;
+        }
+
+        .search-box input:focus {
+            outline: none;
+        }
+
+        .search-btn {
+            height: 38px;
+            padding: 0 18px;
+            background: var(--brand-primary);
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.88rem;
+            transition: background-color 0.2s ease;
+        }
+
+        .search-btn:hover {
+            background: var(--brand-primary-hover);
+        }
+
+        .filter-select {
+            height: 46px;
+            padding: 0 16px;
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 10px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            min-width: 165px;
+            background: #ffffff;
+            cursor: pointer;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--brand-primary);
+        }
+
+        /* Table */
+        .table-container {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.06);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 13px 12px;
+            background: var(--bg-subtle);
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 1.5px solid var(--border-subtle);
+        }
+
+        td {
+            padding: 14px 12px;
+            border-bottom: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            vertical-align: middle;
+            font-size: 0.93rem;
+            font-weight: 500;
+        }
+
+        tr:hover td {
+            background: var(--bg-subtle);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Product cell */
+        .product-cell {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .product-image {
+            width: 54px;
+            height: 54px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.45rem;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .product-info {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .product-name {
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 3px;
+            line-height: 1.3;
+        }
+
+        .product-id {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        /* Stock status */
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            display: inline-block;
+            white-space: nowrap;
+        }
+
+        .status-instock {
+            background: var(--success-bg);
+            color: var(--success-text);
+            border: 1px solid rgba(34, 197, 94, 0.25);
+        }
+
+        .status-lowstock {
+            background: var(--warn-bg);
+            color: var(--warn-text);
+            border: 1px solid rgba(245, 158, 11, 0.25);
+        }
+
+        .status-outofstock {
+            background: var(--danger-bg);
+            color: var(--danger-text);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+        }
+
+        /* Actions */
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .edit-btn {
+            background: var(--brand-soft);
+            color: var(--brand-primary);
+            border: 1px solid rgba(79, 70, 229, 0.22);
+            padding: 7px 13px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 0.84rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .edit-btn:hover {
+            background: var(--brand-primary);
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        .delete-btn {
+            background: var(--danger-bg);
+            color: var(--danger-solid);
+            border: 1px solid rgba(220, 38, 38, 0.22);
+            padding: 7px 13px;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+        }
+
+        .delete-btn:hover {
+            background: var(--danger-solid);
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        /* Empty state */
+        .no-data {
+            text-align: center;
+            padding: 56px 20px;
+            color: var(--text-muted);
+        }
+
+        .no-data .icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: var(--brand-soft);
+            font-size: 2.2rem;
+            margin-bottom: 14px;
+        }
+
+        .no-data h3 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .no-data p {
+            margin-bottom: 20px;
+            color: var(--text-secondary);
+        }
+
+        /* Back link */
+        .back-link {
+            display: inline-block;
+            margin-top: 24px;
+            color: var(--brand-primary);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.2s ease;
+            font-size: 0.92rem;
+        }
+
+        .back-link:hover {
+            color: var(--brand-primary-hover);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-actions {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .filter-section {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .search-box {
+                width: 100%;
+            }
+            .filter-select {
+                width: 100%;
+            }
+            table {
+                display: block;
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+            .actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== ADMIN HEADER ===== -->
+<div th:replace="~{fragments/admin-layout :: adminHeader}"></div>
+
+<!-- ===== FLASH MESSAGES ===== -->
+<div class="message-container">
+    <div th:if="${success}" class="success-message" th:text="'✅ ' + ${success}"></div>
+    <div th:if="${error}" class="error-message" th:text="'❌ ' + ${error}"></div>
+</div>
+
+<!-- ===== MAIN ===== -->
+<div class="main-container">
+
+    <div class="header-actions">
+        <h2>
+            📋 Product Management
+            <span class="product-count"
+                  th:text="${products != null ? products.size() : 0} + ' products'">0 products</span>
+        </h2>
+        <a th:href="@{/admin/products/add}" class="add-btn">
+            <span>➕</span> Add New Product
+        </a>
+    </div>
+
+    <!-- Filter -->
+    <div class="filter-section">
+        <div class="search-box">
+            <input type="text" id="searchInput"
+                   placeholder="Search by product name or ID..." onkeyup="searchProducts()">
+            <button class="search-btn" onclick="searchProducts()">🔍 Search</button>
+        </div>
+        <select class="filter-select" id="stockFilter" onchange="filterByStock()">
+            <option value="all">All Stock</option>
+            <option value="instock">In Stock</option>
+            <option value="lowstock">Low Stock</option>
+            <option value="outofstock">Out of Stock</option>
+        </select>
+    </div>
+
+    <!-- Table -->
+    <div class="table-container">
+
+        <!-- Empty -->
+        <div th:if="${products == null or #lists.isEmpty(products)}" class="no-data">
+            <div class="icon">📦</div>
+            <h3>No Products Found</h3>
+            <p>Your catalog is empty. Add your first product to get started.</p>
+            <a th:href="@{/admin/products/add}" class="add-btn">➕ Add Product</a>
+        </div>
+
+        <!-- Products table -->
+        <table th:unless="${products == null or #lists.isEmpty(products)}" id="productsTable">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="p : ${products}"
+                    th:attr="data-stock=${p.pQuantity == 0 ? 'outofstock' : (p.pQuantity < 10 ? 'lowstock' : 'instock')}">
+                    <td>
+                        <div class="product-cell">
+                            <div class="product-image">
+                                <img th:if="${p.pImage != null and !p.pImage.isEmpty()}"
+                                     th:src="@{'/images/' + ${p.pImage}}"
+                                     th:alt="${p.pName}"
+                                     onerror="this.style.display='none';this.parentElement.textContent='📦';">
+                                <span th:if="${p.pImage == null or p.pImage.isEmpty()}">📦</span>
+                            </div>
+                            <div class="product-info">
+                                <div class="product-name" th:text="${p.pName}">Product</div>
+                                <div class="product-id" th:text="'ID: #' + ${p.pId}">ID: #0</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td><strong th:text="'₹' + ${#numbers.formatDecimal(p.pPrice, 1, 2)}">₹0</strong></td>
+                    <td th:text="${p.pQuantity}">0</td>
+                    <td>
+                        <span class="status-badge"
+                              th:classappend="${p.pQuantity == 0 ? 'status-outofstock' : (p.pQuantity < 10 ? 'status-lowstock' : 'status-instock')}"
+                              th:text="${p.pQuantity == 0 ? 'Out of Stock' : (p.pQuantity < 10 ? 'Low Stock' : 'In Stock')}">
+                            In Stock
+                        </span>
+                    </td>
+                    <td>
+                        <div class="actions">
+                            <a th:href="@{'/admin/products/edit/' + ${p.pId}}" class="edit-btn">
+                                ✏️ Edit
+                            </a>
+                            <form th:action="@{/admin/products/delete}" method="post"
+      style="display:inline;margin:0;"
+      class="delete-form"
+      th:attr="data-product-name=${p.pName}">
+    <input type="hidden" name="productId" th:value="${p.pId}">
+    <button type="submit" class="delete-btn">🗑️ Delete</button>
+</form>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div style="text-align:center;">
+        <a th:href="@{/admin/dashboard}" class="back-link">← Back to Dashboard</a>
+    </div>
+</div>
+
+<script>
+    function searchProducts() {
+        const filter = (document.getElementById('searchInput').value || '').toUpperCase();
+        document.querySelectorAll('#productsTable tbody tr').forEach(row => {
+            const name = row.cells[0].textContent.toUpperCase();
+            row.style.display = name.includes(filter) ? '' : 'none';
+        });
+    }
+
+    function filterByStock() {
+        const filter = document.getElementById('stockFilter').value;
+        document.querySelectorAll('#productsTable tbody tr').forEach(row => {
+            row.style.display = (filter === 'all' || row.dataset.stock === filter) ? '' : 'none';
+        });
+    }
+
+    document.getElementById('searchInput')?.addEventListener('keyup', e => {
+        if (e.key === 'Enter') searchProducts();
+    });
+
+    // Auto-hide flash messages
+    window.addEventListener('load', () => {
+        document.querySelectorAll('.success-message, .error-message').forEach(el => {
+            setTimeout(() => {
+                el.style.transition = 'opacity 0.5s';
+                el.style.opacity = '0';
+                setTimeout(() => el.style.display = 'none', 500);
+            }, 5000);
+        });
+    });
+</script>
+
+</body>
+</html> 
