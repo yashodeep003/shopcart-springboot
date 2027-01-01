@@ -4,28 +4,35 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Checkout - ShopCart</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-page: #f4f6fb;
+            --bg-page: #f1f3f6;
             --bg-card: #ffffff;
             --bg-subtle: #f8fafc;
-            --text-primary: #0f172a;
+            --text-primary: #0f1111;
             --text-secondary: #475569;
             --text-muted: #64748b;
-            --brand-primary: #4f46e5;
-            --brand-primary-hover: #4338ca;
-            --brand-soft: #eef2ff;
-            --border-subtle: #e2e8f0;
-            --error-bg: #fef2f2;
-            --error-text: #991b1b;
-            --error-border: #ef4444;
+            --brand-blue: #2874f0;
+            --brand-blue-hover: #1b5ec7;
+            --amazon-gold: #ffd814;
+            --amazon-gold-hover: #f7ca00;
+            --amazon-amber: #ffa41c;
+            --amazon-amber-hover: #fa8900;
+            --border-subtle: #d5d9d9;
+            --success-text: #1b5e20;
+            --error-bg: #ffebee;
+            --error-text: #b71c1c;
+            --error-border: #d32f2f;
         }
 
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
         }
 
         body {
@@ -38,79 +45,127 @@
 
         /* Page header */
         .page-header {
-            background:
-                radial-gradient(circle at 15% 20%, rgba(79, 70, 229, 0.08), transparent 45%),
-                radial-gradient(circle at 85% 80%, rgba(14, 165, 233, 0.08), transparent 45%),
-                #ffffff;
-            border-bottom: 1px solid var(--border-subtle);
-            color: var(--text-primary);
-            padding: 44px 20px 58px;
-            text-align: center;
+            background: linear-gradient(90deg, #232f3e 0%, #1b3a6b 55%, #2874f0 100%);
+            border-bottom: 3px solid #febd69;
+            color: #ffffff;
+            padding: 26px 20px;
+        }
+
+        .page-header-inner {
+            max-width: 1260px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
         }
 
         .page-header h1 {
-            font-size: 2.25rem;
+            font-size: 1.85rem;
             font-weight: 800;
             letter-spacing: -0.025em;
-            margin-bottom: 8px;
+            margin-bottom: 3px;
         }
 
         .page-header p {
-            font-size: 1.02rem;
-            color: var(--text-secondary);
+            font-size: 0.92rem;
+            color: #e2e8f0;
+        }
+
+        .secure-pill {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(254, 189, 105, 0.55);
+            color: #febd69;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 700;
         }
 
         /* Layout */
         .checkout-container {
-            max-width: 1180px;
+            max-width: 1260px;
             width: 100%;
-            margin: -24px auto 56px;
-            padding: 0 24px;
-            position: relative;
-            z-index: 10;
+            margin: 22px auto 52px;
+            padding: 0 20px;
             flex: 1;
         }
 
         .checkout-grid {
             display: grid;
-            grid-template-columns: 1fr 1.6fr;
-            gap: 28px;
+            grid-template-columns: minmax(0, 1.65fr) 350px;
+            gap: 18px;
+            align-items: start;
         }
 
-        /* Order summary */
-        .order-summary {
+        /* Step cards (Amazon/Flipkart checkout flow) */
+        .checkout-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .step-card {
             background: var(--bg-card);
             border: 1px solid var(--border-subtle);
-            border-radius: 16px;
-            padding: 28px;
-            box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.06);
-            height: fit-content;
-            position: sticky;
-            top: 96px;
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
         }
 
-        .summary-title {
-            font-size: 1.35rem;
-            font-weight: 700;
+        .step-header {
+            background: #f0f2f2;
+            padding: 13px 18px;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .step-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .step-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #131921;
+            color: #febd69;
+            font-size: 0.78rem;
+            font-weight: 800;
+        }
+
+        .step-header h2 {
+            font-size: 1rem;
+            font-weight: 800;
             color: var(--text-primary);
-            margin-bottom: 18px;
-            padding-bottom: 14px;
-            border-bottom: 1.5px solid var(--border-subtle);
         }
 
+        .step-body {
+            padding: 18px 20px;
+        }
+
+        /* Review items */
         .summary-items {
-            max-height: 300px;
+            max-height: 260px;
             overflow-y: auto;
-            margin-bottom: 14px;
-            padding-right: 6px;
         }
 
         .summary-item {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 13px 0;
-            border-bottom: 1px solid var(--border-subtle);
+            padding: 11px 0;
+            border-bottom: 1px solid #e5e7eb;
+            gap: 12px;
         }
 
         .summary-item:last-child {
@@ -123,212 +178,201 @@
         }
 
         .item-name {
-            font-weight: 600;
+            font-weight: 700;
             color: var(--text-primary);
-            font-size: 0.95rem;
-            margin-bottom: 3px;
+            font-size: 0.94rem;
+            margin-bottom: 2px;
         }
 
         .item-meta {
-            font-size: 0.84rem;
+            font-size: 0.8rem;
             color: var(--text-muted);
+            font-weight: 600;
         }
 
         .item-price {
-            font-weight: 700;
-            color: var(--text-primary);
-            margin-left: 14px;
-            white-space: nowrap;
-        }
-
-        .price-breakdown {
-            background: var(--bg-subtle);
-            border: 1px solid var(--border-subtle);
-            border-radius: 12px;
-            padding: 16px;
-            margin-top: 16px;
-        }
-
-        .price-row {
-            display: flex;
-            justify-content: space-between;
-            padding: 8px 0;
-            color: var(--text-secondary);
-            font-size: 0.93rem;
-        }
-
-        .price-row.total {
-            font-size: 1.18rem;
             font-weight: 800;
             color: var(--text-primary);
-            border-top: 1.5px solid var(--border-subtle);
-            margin-top: 10px;
-            padding-top: 14px;
+            white-space: nowrap;
+            font-size: 0.96rem;
         }
 
-        /* Form */
-        .checkout-form {
-            background: var(--bg-card);
-            border: 1px solid var(--border-subtle);
-            border-radius: 16px;
-            padding: 36px;
-            box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.06);
-        }
-
-        .form-title {
-            font-size: 1.35rem;
-            font-weight: 700;
-            color: var(--text-primary);
-            margin-bottom: 24px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
+        /* Form groups */
         .form-section {
-            margin-bottom: 28px;
-            padding-bottom: 28px;
-            border-bottom: 1.5px solid var(--border-subtle);
+            margin-bottom: 20px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid #e5e7eb;
         }
 
         .form-section:last-of-type {
             border-bottom: none;
+            margin-bottom: 8px;
             padding-bottom: 0;
         }
 
-        .section-header {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 20px;
-        }
-
-        .section-header h3 {
-            font-size: 1.08rem;
-            font-weight: 700;
-            color: var(--text-primary);
-        }
-
-        .section-icon {
-            width: 36px;
-            height: 36px;
-            background: var(--brand-soft);
-            border: 1px solid rgba(79, 70, 229, 0.18);
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--brand-primary);
-            font-size: 1.05rem;
+        .section-heading {
+            font-size: 0.82rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 14px;
         }
 
         .form-row {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 18px;
+            gap: 14px;
         }
 
         .form-group {
-            margin-bottom: 16px;
+            margin-bottom: 14px;
         }
 
         .form-group label {
             display: block;
-            margin-bottom: 7px;
+            margin-bottom: 5px;
             color: var(--text-primary);
-            font-weight: 600;
-            font-size: 0.88rem;
+            font-weight: 700;
+            font-size: 0.84rem;
         }
 
         .form-group input,
         .form-group select {
             width: 100%;
-            height: 44px;
-            padding: 0 14px;
-            border: 1.5px solid var(--border-subtle);
-            border-radius: 10px;
-            font-size: 0.95rem;
+            height: 42px;
+            padding: 0 12px;
+            border: 1px solid #888c8c;
+            border-radius: 4px;
+            font-size: 0.92rem;
             color: var(--text-primary);
-            transition: border-color 0.2s ease, box-shadow 0.2s ease;
             background: #ffffff;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
         }
 
         .form-group input::placeholder {
-            color: #94a3b8;
+            color: #6b7280;
         }
 
         .form-group input:focus,
         .form-group select:focus {
             outline: none;
-            border-color: var(--brand-primary);
-            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
-        }
-
-        .form-group input:hover,
-        .form-group select:hover {
-            border-color: #cbd5e1;
+            border-color: var(--brand-blue);
+            box-shadow: 0 0 0 3px rgba(40, 116, 240, 0.2);
         }
 
         /* Error display */
         .field-error {
             color: var(--error-border);
-            font-size: 12px;
-            font-weight: 500;
-            margin-top: 5px;
-            min-height: 16px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            margin-top: 4px;
+            min-height: 15px;
         }
 
         .error-banner {
             background: var(--error-bg);
             color: var(--error-text);
-            padding: 13px 16px;
-            border-radius: 10px;
-            border: 1px solid rgba(239, 68, 68, 0.25);
+            padding: 12px 14px;
+            border-radius: 4px;
+            border: 1px solid rgba(211, 47, 47, 0.35);
             border-left: 4px solid var(--error-border);
-            margin-bottom: 20px;
-            font-size: 0.92rem;
+            margin-bottom: 16px;
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+
+        /* Right sticky Order Summary */
+        .order-summary {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+            height: fit-content;
+            position: sticky;
+            top: 104px;
+        }
+
+        .summary-title {
+            background: #f0f2f2;
+            font-size: 0.96rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+            padding: 13px 18px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .summary-body {
+            padding: 16px 18px 20px;
+        }
+
+        .price-breakdown {
+            background: var(--bg-subtle);
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            padding: 12px 14px;
+            margin-bottom: 14px;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 7px 0;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
             font-weight: 500;
         }
 
-        /* Submit button */
+        .price-free {
+            color: var(--success-text);
+            font-weight: 800;
+        }
+
+        .price-row.total {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            border-top: 1px dashed var(--border-subtle);
+            margin-top: 8px;
+            padding-top: 12px;
+        }
+
         .proceed-btn {
             width: 100%;
-            padding: 15px 20px;
-            background: var(--brand-primary);
-            color: #ffffff;
-            border: none;
-            border-radius: 10px;
-            font-size: 1.02rem;
-            font-weight: 600;
+            padding: 13px 18px;
+            background: var(--amazon-amber);
+            color: #0f1111;
+            border: 1px solid #ff8f00;
+            border-radius: 999px;
+            font-size: 0.96rem;
+            font-weight: 800;
             cursor: pointer;
-            margin-top: 12px;
-            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
-            transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+            transition: background-color 0.15s ease;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 10px;
+            gap: 8px;
         }
 
         .proceed-btn:hover {
-            background: var(--brand-primary-hover);
-            transform: translateY(-1px);
-            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.32);
+            background: var(--amazon-amber-hover);
         }
 
         .back-link {
             display: block;
             text-align: center;
-            margin-top: 16px;
-            color: var(--brand-primary);
+            margin-top: 12px;
+            color: var(--brand-blue);
             text-decoration: none;
-            font-weight: 600;
-            font-size: 0.92rem;
+            font-weight: 700;
+            font-size: 0.88rem;
         }
 
         .back-link:hover {
             text-decoration: underline;
-            text-underline-offset: 3px;
         }
 
         @media (max-width: 968px) {
@@ -337,19 +381,27 @@
             }
             .order-summary {
                 position: static;
+                order: -1;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .page-header {
+                padding: 20px 14px;
+            }
+            .page-header h1 {
+                font-size: 1.5rem;
+            }
+            .checkout-container {
+                padding: 0 12px;
+                margin: 14px auto 36px;
             }
             .form-row {
                 grid-template-columns: 1fr;
                 gap: 0;
             }
-        }
-
-        @media (max-width: 600px) {
-            .page-header h1 {
-                font-size: 1.8rem;
-            }
-            .checkout-form {
-                padding: 24px 18px;
+            .step-body {
+                padding: 14px;
             }
         }
     </style>
@@ -361,162 +413,192 @@
 
 <!-- ===== PAGE HEADER ===== -->
 <section class="page-header">
-    <h1>Checkout</h1>
-    <p>Complete your purchase</p>
+    <div class="page-header-inner">
+        <div>
+            <h1>Checkout</h1>
+            <p>Review your items and enter delivery details</p>
+        </div>
+        <span class="secure-pill">🔒 100% Secure Checkout</span>
+    </div>
 </section>
 
 <!-- ===== CHECKOUT CONTENT ===== -->
 <div class="checkout-container">
     <div class="checkout-grid">
 
-        <!-- ===== ORDER SUMMARY (LEFT) ===== -->
-        <div class="order-summary">
-            <h2 class="summary-title">📋 Order Summary</h2>
+        <!-- ===== LEFT: 2-STEP CHECKOUT FLOW ===== -->
+        <div class="checkout-steps">
 
-            <div class="summary-items">
-                <div class="summary-item" th:each="item : ${cart}">
-                    <div class="item-details">
-                        <div class="item-name" th:text="${item.product.pName}">Product</div>
-                        <div class="item-meta"
-                             th:text="'Qty: ' + ${item.quantity} + ' × ₹' + ${#numbers.formatDecimal(item.product.pPrice, 1, 2)}">
-                            Qty: 1 × ₹0.00
+            <!-- Step 1: Items Review -->
+            <div class="step-card">
+                <div class="step-header">
+                    <div class="step-title-wrap">
+                        <span class="step-num">1</span>
+                        <h2>Review Items</h2>
+                    </div>
+                    <span class="item-meta" th:text="${cart.size()} + ' item(s)'">0 items</span>
+                </div>
+                <div class="step-body">
+                    <div class="summary-items">
+                        <div class="summary-item" th:each="item : ${cart}">
+                            <div class="item-details">
+                                <div class="item-name" th:text="${item.product.pName}">Product</div>
+                                <div class="item-meta"
+                                     th:text="'Qty: ' + ${item.quantity} + ' × ₹' + ${#numbers.formatDecimal(item.product.pPrice, 1, 2)}">
+                                    Qty: 1 × ₹0.00
+                                </div>
+                            </div>
+                            <div class="item-price"
+                                 th:text="'₹' + ${#numbers.formatDecimal(item.subtotal, 1, 2)}">₹0.00</div>
                         </div>
                     </div>
-                    <div class="item-price"
-                         th:text="'₹' + ${#numbers.formatDecimal(item.subtotal, 1, 2)}">₹0.00</div>
                 </div>
             </div>
 
-            <div class="price-breakdown">
-                <div class="price-row">
-                    <span>Subtotal</span>
-                    <span th:text="'₹' + ${#numbers.formatDecimal(subtotal, 1, 2)}">₹0.00</span>
+            <!-- Step 2: Shipping Information Form -->
+            <div class="step-card">
+                <div class="step-header">
+                    <div class="step-title-wrap">
+                        <span class="step-num">2</span>
+                        <h2>Shipping Information</h2>
+                    </div>
                 </div>
-                <div class="price-row">
-                    <span>Shipping</span>
-                    <span th:text="${shipping == 0 ? 'FREE' : '₹' + #numbers.formatDecimal(shipping, 1, 2)}">FREE</span>
-                </div>
-                <div class="price-row">
-                    <span>Tax (5%)</span>
-                    <span th:text="'₹' + ${#numbers.formatDecimal(tax, 1, 2)}">₹0.00</span>
-                </div>
-                <div class="price-row total">
-                    <span>Total</span>
-                    <span th:text="'₹' + ${#numbers.formatDecimal(total, 1, 2)}">₹0.00</span>
+                <div class="step-body">
+                    <!-- Server-side error -->
+                    <div th:if="${error}" class="error-banner" th:text="${error}"></div>
+
+                    <form th:action="@{/checkout}" method="post" id="checkoutForm">
+
+                        <!-- Personal Details -->
+                        <div class="form-section">
+                            <div class="section-heading">👤 Personal Details</div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="firstName">First Name *</label>
+                                    <input type="text" id="firstName" name="firstName"
+                                           th:value="${#authentication.principal.username}"
+                                           onblur="validateFirstName()" required>
+                                    <div id="firstNameError" class="field-error"></div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="lastName">Last Name *</label>
+                                    <input type="text" id="lastName" name="lastName"
+                                           placeholder="Enter last name"
+                                           onblur="validateLastName()" required>
+                                    <div id="lastNameError" class="field-error"></div>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="email">Email Address *</label>
+                                    <input type="email" id="email" name="email"
+                                           th:value="${#authentication.principal.username} + '@example.com'"
+                                           onblur="validateEmail()" required>
+                                    <div id="emailError" class="field-error"></div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="phone">Phone Number *</label>
+                                    <input type="tel" id="phone" name="phone"
+                                           placeholder="10-digit number" maxlength="10"
+                                           onblur="validatePhone()" required>
+                                    <div id="phoneError" class="field-error"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Shipping Address -->
+                        <div class="form-section">
+                            <div class="section-heading">🏠 Delivery Address</div>
+
+                            <div class="form-group">
+                                <label for="address">Street Address *</label>
+                                <input type="text" id="address" name="address"
+                                       placeholder="123 Main Street"
+                                       onblur="validateAddress()" required>
+                                <div id="addressError" class="field-error"></div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="city">City *</label>
+                                    <input type="text" id="city" name="city"
+                                           placeholder="Pune"
+                                           onblur="validateCity()" required>
+                                    <div id="cityError" class="field-error"></div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="state">State *</label>
+                                    <input type="text" id="state" name="state"
+                                           placeholder="Maharashtra"
+                                           onblur="validateState()" required>
+                                    <div id="stateError" class="field-error"></div>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="pincode">Pin Code *</label>
+                                    <input type="text" id="pincode" name="pincode"
+                                           placeholder="6-digit pincode" maxlength="6"
+                                           onblur="validatePincode()" required>
+                                    <div id="pincodeError" class="field-error"></div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="country">Country *</label>
+                                    <select id="country" name="country" required>
+                                        <option value="India" selected>India</option>
+                                        <option value="USA">USA</option>
+                                        <option value="UK">UK</option>
+                                        <option value="Canada">Canada</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="proceed-btn">
+                            🔒 Proceed to Payment • <span th:text="'₹' + ${#numbers.formatDecimal(total, 1, 2)}">₹0.00</span>
+                        </button>
+
+                        <a th:href="@{/cart}" class="back-link">← Return to Cart</a>
+                    </form>
                 </div>
             </div>
+
         </div>
 
-        <!-- ===== SHIPPING FORM (RIGHT) ===== -->
-        <div class="checkout-form">
-            <h2 class="form-title">✏️ Shipping Information</h2>
-
-            <!-- Server-side error -->
-            <div th:if="${error}" class="error-banner" th:text="${error}"></div>
-
-            <form th:action="@{/checkout}" method="post" id="checkoutForm">
-
-                <!-- Personal Details -->
-                <div class="form-section">
-                    <div class="section-header">
-                        <div class="section-icon">👤</div>
-                        <h3>Personal Details</h3>
+        <!-- ===== RIGHT: STICKY ORDER SUMMARY ===== -->
+        <aside class="order-summary">
+            <h2 class="summary-title">Order Summary</h2>
+            <div class="summary-body">
+                <div class="price-breakdown">
+                    <div class="price-row">
+                        <span>Subtotal</span>
+                        <span th:text="'₹' + ${#numbers.formatDecimal(subtotal, 1, 2)}">₹0.00</span>
                     </div>
-
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="firstName">First Name *</label>
-                            <input type="text" id="firstName" name="firstName"
-                                   th:value="${#authentication.principal.username}"
-                                   onblur="validateFirstName()" required>
-                            <div id="firstNameError" class="field-error"></div>
-                        </div>
-                        <div class="form-group">
-                            <label for="lastName">Last Name *</label>
-                            <input type="text" id="lastName" name="lastName"
-                                   placeholder="Enter last name"
-                                   onblur="validateLastName()" required>
-                            <div id="lastNameError" class="field-error"></div>
-                        </div>
+                    <div class="price-row">
+                        <span>Shipping</span>
+                        <span th:classappend="${shipping == 0 ? 'price-free' : ''}"
+                              th:text="${shipping == 0 ? 'FREE' : '₹' + #numbers.formatDecimal(shipping, 1, 2)}">FREE</span>
                     </div>
-
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="email">Email Address *</label>
-                            <input type="email" id="email" name="email"
-                                   th:value="${#authentication.principal.username} + '@example.com'"
-                                   onblur="validateEmail()" required>
-                            <div id="emailError" class="field-error"></div>
-                        </div>
-                        <div class="form-group">
-                            <label for="phone">Phone Number *</label>
-                            <input type="tel" id="phone" name="phone"
-                                   placeholder="10-digit number" maxlength="10"
-                                   onblur="validatePhone()" required>
-                            <div id="phoneError" class="field-error"></div>
-                        </div>
+                    <div class="price-row">
+                        <span>Tax (5%)</span>
+                        <span th:text="'₹' + ${#numbers.formatDecimal(tax, 1, 2)}">₹0.00</span>
+                    </div>
+                    <div class="price-row total">
+                        <span>Order Total</span>
+                        <span th:text="'₹' + ${#numbers.formatDecimal(total, 1, 2)}">₹0.00</span>
                     </div>
                 </div>
 
-                <!-- Shipping Address -->
-                <div class="form-section">
-                    <div class="section-header">
-                        <div class="section-icon">🏠</div>
-                        <h3>Shipping Address</h3>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="address">Street Address *</label>
-                        <input type="text" id="address" name="address"
-                               placeholder="123 Main Street"
-                               onblur="validateAddress()" required>
-                        <div id="addressError" class="field-error"></div>
-                    </div>
-
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="city">City *</label>
-                            <input type="text" id="city" name="city"
-                                   placeholder="Mumbai"
-                                   onblur="validateCity()" required>
-                            <div id="cityError" class="field-error"></div>
-                        </div>
-                        <div class="form-group">
-                            <label for="state">State *</label>
-                            <input type="text" id="state" name="state"
-                                   placeholder="Maharashtra"
-                                   onblur="validateState()" required>
-                            <div id="stateError" class="field-error"></div>
-                        </div>
-                    </div>
-
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="pincode">Pin Code *</label>
-                            <input type="text" id="pincode" name="pincode"
-                                   placeholder="6-digit pincode" maxlength="6"
-                                   onblur="validatePincode()" required>
-                            <div id="pincodeError" class="field-error"></div>
-                        </div>
-                        <div class="form-group">
-                            <label for="country">Country *</label>
-                            <select id="country" name="country" required>
-                                <option value="India" selected>India</option>
-                                <option value="USA">USA</option>
-                                <option value="UK">UK</option>
-                                <option value="Canada">Canada</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
-
-                <button type="submit" class="proceed-btn">
-                    🔒 Proceed to Payment • <span th:text="'₹' + ${#numbers.formatDecimal(total, 1, 2)}">₹0.00</span>
+                <button type="submit" form="checkoutForm" class="proceed-btn">
+                    🔒 Proceed to Payment
                 </button>
-
                 <a th:href="@{/cart}" class="back-link">← Return to Cart</a>
-            </form>
-        </div>
+            </div>
+        </aside>
+
     </div>
 </div>
 
