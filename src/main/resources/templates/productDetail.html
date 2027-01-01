@@ -5,31 +5,36 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:text="${product != null ? product.pName + ' - ShopCart' : 'Product - ShopCart'}">Product - ShopCart</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-page: #f4f6fb;
+            --bg-page: #f1f3f6;
             --bg-card: #ffffff;
             --bg-subtle: #f8fafc;
-            --text-primary: #0f172a;
+            --text-primary: #0f1111;
             --text-secondary: #475569;
             --text-muted: #64748b;
-            --brand-primary: #4f46e5;
-            --brand-primary-hover: #4338ca;
-            --brand-soft: #eef2ff;
-            --border-subtle: #e2e8f0;
-            --success-bg: #f0fdf4;
-            --success-text: #166534;
-            --warn-bg: #fffbeb;
-            --warn-text: #92400e;
-            --danger-bg: #fef2f2;
-            --danger-text: #991b1b;
+            --brand-blue: #2874f0;
+            --amazon-gold: #ffd814;
+            --amazon-gold-hover: #f7ca00;
+            --amazon-amber: #ffa41c;
+            --amazon-amber-hover: #fa8900;
+            --border-subtle: #d5d9d9;
+            --success-bg: #e8f5e9;
+            --success-text: #1b5e20;
+            --warn-bg: #fff8e1;
+            --warn-text: #8d5500;
+            --danger-bg: #ffebee;
+            --danger-text: #b71c1c;
         }
 
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
         }
 
         body {
@@ -42,185 +47,196 @@
 
         /* Breadcrumb */
         .breadcrumb {
-            max-width: 1200px;
+            max-width: 1320px;
             width: 100%;
-            margin: 24px auto 0;
-            padding: 0 24px;
-            font-size: 0.88rem;
-            font-weight: 500;
+            margin: 16px auto 0;
+            padding: 0 20px;
+            font-size: 0.84rem;
+            font-weight: 600;
             color: var(--text-muted);
         }
 
         .breadcrumb a {
-            color: var(--brand-primary);
+            color: var(--brand-blue);
             text-decoration: none;
-            font-weight: 600;
         }
 
         .breadcrumb a:hover {
             text-decoration: underline;
-            text-underline-offset: 3px;
         }
 
         /* Product detail layout */
         .product-container {
-            max-width: 1200px;
+            max-width: 1320px;
             width: 100%;
-            margin: 16px auto 56px;
-            padding: 0 24px;
+            margin: 12px auto 52px;
+            padding: 0 20px;
             flex: 1;
         }
 
         .product-grid {
             display: grid;
-            grid-template-columns: 1fr 1.05fr;
-            gap: 40px;
-            background: var(--bg-card);
-            border: 1px solid var(--border-subtle);
-            border-radius: 18px;
-            padding: 36px;
-            box-shadow: 0 14px 28px -10px rgba(15, 23, 42, 0.06);
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) 310px;
+            gap: 20px;
+            align-items: start;
         }
 
         /* Image column */
         .image-column {
-            position: relative;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 6px;
+            padding: 18px;
+            position: sticky;
+            top: 104px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
         }
 
         .main-image {
             width: 100%;
-            height: 440px;
-            border-radius: 14px;
-            background: var(--bg-subtle);
-            border: 1px solid var(--border-subtle);
+            height: 390px;
+            border-radius: 4px;
+            background: #ffffff;
+            border: 1px solid #eef2f6;
             display: flex;
             align-items: center;
             justify-content: center;
             overflow: hidden;
+            position: relative;
         }
 
         .main-image img {
             width: 100%;
             height: 100%;
             object-fit: contain;
-            padding: 20px;
+            padding: 12px;
         }
 
         .image-placeholder {
-            font-size: 6.5rem;
-            opacity: 0.55;
+            font-size: 5.5rem;
+            opacity: 0.6;
         }
 
         .stock-badge {
             position: absolute;
-            top: 14px;
-            right: 14px;
-            padding: 6px 14px;
-            border-radius: 999px;
-            font-size: 0.74rem;
-            font-weight: 700;
+            top: 10px;
+            left: 10px;
+            padding: 4px 10px;
+            border-radius: 3px;
+            font-size: 0.72rem;
+            font-weight: 800;
             text-transform: uppercase;
             letter-spacing: 0.04em;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
         }
 
         .low-stock {
             background: var(--warn-bg);
             color: var(--warn-text);
-            border: 1px solid rgba(245, 158, 11, 0.28);
+            border: 1px solid rgba(245, 158, 11, 0.45);
         }
 
         .out-of-stock {
             background: var(--danger-bg);
             color: var(--danger-text);
-            border: 1px solid rgba(239, 68, 68, 0.25);
+            border: 1px solid rgba(239, 68, 68, 0.4);
         }
 
         .in-stock {
             background: var(--success-bg);
             color: var(--success-text);
-            border: 1px solid rgba(34, 197, 94, 0.25);
+            border: 1px solid rgba(34, 197, 94, 0.4);
         }
 
         /* Details column */
         .details-column {
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 6px;
+            padding: 22px 24px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
         }
 
         .product-id {
             display: inline-block;
             width: fit-content;
-            background: var(--brand-soft);
-            color: var(--brand-primary);
-            padding: 4px 12px;
-            border-radius: 999px;
-            font-size: 0.76rem;
-            font-weight: 700;
-            margin-bottom: 12px;
+            background: #eef4ff;
+            color: var(--brand-blue);
+            padding: 3px 10px;
+            border-radius: 4px;
+            font-size: 0.74rem;
+            font-weight: 800;
+            margin-bottom: 10px;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
+            letter-spacing: 0.04em;
         }
 
         .product-title {
-            font-size: 2rem;
+            font-size: 1.65rem;
             color: var(--text-primary);
-            margin-bottom: 12px;
-            line-height: 1.25;
+            margin-bottom: 10px;
+            line-height: 1.28;
             font-weight: 800;
-            letter-spacing: -0.025em;
+            letter-spacing: -0.02em;
         }
 
         .product-rating {
             display: flex;
             align-items: center;
             gap: 8px;
-            margin-bottom: 20px;
+            margin-bottom: 16px;
             color: var(--text-secondary);
-            font-size: 0.92rem;
-            font-weight: 500;
+            font-size: 0.88rem;
+            font-weight: 600;
         }
 
         .stars {
-            color: #f59e0b;
-            font-size: 1.05rem;
+            color: #ffa41c;
+            font-size: 1rem;
+        }
+
+        .price-box {
+            background: var(--bg-subtle);
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            padding: 14px 16px;
+            margin-bottom: 16px;
         }
 
         .product-price {
-            font-size: 2.25rem;
+            font-size: 1.95rem;
             font-weight: 800;
             letter-spacing: -0.025em;
             color: var(--text-primary);
-            margin-bottom: 4px;
         }
 
         .price-note {
             color: var(--text-muted);
-            font-size: 0.88rem;
-            margin-bottom: 18px;
+            font-size: 0.82rem;
+            margin-top: 2px;
+            font-weight: 500;
         }
 
         .divider {
             height: 1px;
-            background: var(--border-subtle);
-            margin: 20px 0;
+            background: #e5e7eb;
+            margin: 16px 0;
         }
 
         /* Details list */
         .details-list {
             background: var(--bg-subtle);
-            border: 1px solid var(--border-subtle);
-            border-radius: 12px;
-            padding: 8px 18px;
-            margin-bottom: 20px;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            padding: 4px 16px;
         }
 
         .detail-row {
             display: flex;
+            justify-content: space-between;
+            gap: 12px;
             padding: 11px 0;
-            border-bottom: 1px solid var(--border-subtle);
-            font-size: 0.93rem;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 0.88rem;
         }
 
         .detail-row:last-child {
@@ -229,89 +245,111 @@
 
         .detail-label {
             color: var(--text-muted);
-            min-width: 135px;
-            font-weight: 600;
+            font-weight: 700;
         }
 
         .detail-value {
             color: var(--text-primary);
-            font-weight: 600;
+            font-weight: 700;
+            text-align: right;
         }
 
-        .in-stock-text {
-            color: var(--success-text);
+        .in-stock-text { color: var(--success-text); }
+        .low-stock-text { color: var(--warn-text); }
+        .out-of-stock-text { color: var(--danger-text); }
+
+        /* Sticky Buy Box (Right Column) */
+        .buy-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-top: 3px solid #febd69;
+            border-radius: 6px;
+            padding: 20px;
+            position: sticky;
+            top: 104px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
         }
 
-        .low-stock-text {
-            color: var(--warn-text);
+        .buy-box-price {
+            font-size: 1.55rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 6px;
         }
 
-        .out-of-stock-text {
-            color: var(--danger-text);
+        .buy-box-status {
+            font-size: 0.88rem;
+            font-weight: 700;
+            margin-bottom: 14px;
         }
 
-        /* Actions */
         .actions {
             display: flex;
             flex-direction: column;
             gap: 10px;
-            margin-top: 8px;
         }
 
         .quantity-selector {
             display: flex;
             align-items: center;
+            justify-content: space-between;
             gap: 8px;
-            margin-bottom: 6px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-subtle);
+            border-radius: 6px;
+            padding: 8px 10px;
+            margin-bottom: 4px;
         }
 
         .quantity-selector label {
             color: var(--text-primary);
-            font-weight: 600;
-            font-size: 0.92rem;
-            margin-right: 6px;
+            font-weight: 700;
+            font-size: 0.86rem;
+        }
+
+        .qty-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
         }
 
         .qty-btn {
-            width: 38px;
-            height: 38px;
-            border: 1.5px solid var(--border-subtle);
-            background: var(--bg-card);
-            border-radius: 10px;
+            width: 34px;
+            height: 34px;
+            border: 1px solid var(--border-subtle);
+            background: #ffffff;
+            border-radius: 4px;
             cursor: pointer;
-            font-size: 1.1rem;
+            font-size: 1.05rem;
             font-weight: 700;
             color: var(--text-primary);
-            transition: all 0.2s ease;
         }
 
         .qty-btn:hover {
-            border-color: var(--brand-primary);
-            background: var(--brand-soft);
-            color: var(--brand-primary);
+            border-color: var(--brand-blue);
+            background: #eef4ff;
         }
 
         .qty-input {
-            width: 66px;
-            height: 38px;
+            width: 52px;
+            height: 34px;
             text-align: center;
-            border: 1.5px solid var(--border-subtle);
-            border-radius: 10px;
-            font-size: 0.95rem;
-            font-weight: 700;
+            border: 1px solid var(--border-subtle);
+            border-radius: 4px;
+            font-size: 0.92rem;
+            font-weight: 800;
             color: var(--text-primary);
-            background: var(--bg-card);
+            background: #ffffff;
         }
 
         .btn {
-            height: 46px;
-            padding: 0 24px;
-            border: none;
-            border-radius: 10px;
-            font-size: 0.98rem;
-            font-weight: 600;
+            height: 42px;
+            padding: 0 18px;
+            border-radius: 999px;
+            font-size: 0.92rem;
+            font-weight: 800;
             cursor: pointer;
-            transition: all 0.2s ease;
+            transition: background-color 0.15s ease;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -320,28 +358,23 @@
         }
 
         .btn-primary {
-            background: var(--brand-soft);
-            color: var(--brand-primary);
-            border: 1.5px solid rgba(79, 70, 229, 0.22);
+            background: var(--amazon-gold);
+            color: #0f1111;
+            border: 1px solid #fcd200;
         }
 
         .btn-primary:hover {
-            background: var(--brand-primary);
-            color: #ffffff;
-            border-color: var(--brand-primary);
-            transform: translateY(-1px);
+            background: var(--amazon-gold-hover);
         }
 
         .btn-success {
-            background: var(--brand-primary);
-            color: #ffffff;
-            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+            background: var(--amazon-amber);
+            color: #0f1111;
+            border: 1px solid #ff8f00;
         }
 
         .btn-success:hover {
-            background: var(--brand-primary-hover);
-            transform: translateY(-1px);
-            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.32);
+            background: var(--amazon-amber-hover);
         }
 
         .btn:disabled {
@@ -349,98 +382,100 @@
             color: #94a3b8;
             border: 1px solid var(--border-subtle);
             cursor: not-allowed;
-            transform: none;
-            box-shadow: none;
+        }
+
+        .buy-box-meta {
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid #e5e7eb;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
         }
 
         /* Not found state */
         .not-found {
             text-align: center;
-            padding: 76px 24px;
+            padding: 64px 24px;
             background: var(--bg-card);
             border: 1px solid var(--border-subtle);
-            border-radius: 18px;
-            box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.06);
+            border-radius: 6px;
         }
 
         .not-found .icon {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 80px;
-            height: 80px;
+            width: 72px;
+            height: 72px;
             border-radius: 50%;
-            background: var(--brand-soft);
-            font-size: 2.5rem;
-            margin-bottom: 18px;
+            background: #eef4ff;
+            font-size: 2.2rem;
+            margin-bottom: 14px;
         }
 
         .not-found h2 {
             color: var(--text-primary);
-            margin-bottom: 10px;
-            font-size: 1.65rem;
+            margin-bottom: 8px;
+            font-size: 1.5rem;
             font-weight: 800;
-            letter-spacing: -0.02em;
         }
 
         .not-found p {
             color: var(--text-secondary);
-            margin-bottom: 24px;
-            font-size: 0.98rem;
+            margin-bottom: 20px;
         }
 
         .not-found a {
             display: inline-block;
-            padding: 12px 28px;
-            background: var(--brand-primary);
-            color: #ffffff;
+            padding: 11px 24px;
+            background: var(--amazon-gold);
+            color: #0f1111;
+            border: 1px solid #fcd200;
             text-decoration: none;
-            border-radius: 10px;
-            font-weight: 600;
-            font-size: 0.94rem;
-            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
-            transition: background-color 0.2s ease, transform 0.15s ease;
+            border-radius: 999px;
+            font-weight: 800;
         }
 
-        .not-found a:hover {
-            background: var(--brand-primary-hover);
-            transform: translateY(-1px);
+        @media (max-width: 1050px) {
+            .product-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .buy-box {
+                grid-column: 1 / -1;
+                position: static;
+            }
+            .image-column {
+                position: static;
+            }
         }
 
-        /* Responsive */
-        @media (max-width: 900px) {
+        @media (max-width: 720px) {
             .product-grid {
                 grid-template-columns: 1fr;
-                gap: 28px;
-                padding: 24px;
+                gap: 12px;
             }
-            .main-image {
-                height: 340px;
+            .breadcrumb, .product-container {
+                padding: 0 12px;
             }
-            .product-title {
-                font-size: 1.65rem;
-            }
-            .product-price {
-                font-size: 1.9rem;
-            }
-        }
-
-        @media (max-width: 480px) {
             .main-image {
                 height: 270px;
             }
+            .details-column, .image-column, .buy-box {
+                padding: 16px;
+            }
             .product-title {
-                font-size: 1.45rem;
+                font-size: 1.32rem;
             }
             .product-price {
-                font-size: 1.75rem;
+                font-size: 1.65rem;
             }
             .detail-row {
                 flex-direction: column;
-                gap: 3px;
+                gap: 2px;
             }
-            .detail-label {
-                min-width: auto;
+            .detail-value {
+                text-align: left;
             }
         }
     </style>
@@ -452,7 +487,7 @@
 
 <!-- ===== BREADCRUMB ===== -->
 <div class="breadcrumb">
-    <a th:href="@{/Products}">Products</a> / 
+    <a th:href="@{/Products}">Products</a> /
     <span th:text="${product != null ? product.pName : 'Product'}">Product</span>
 </div>
 
@@ -470,7 +505,7 @@
     <!-- Product found -->
     <div th:if="${product != null}" class="product-grid">
 
-        <!-- Image column -->
+        <!-- 1. Image column -->
         <div class="image-column">
             <div class="main-image">
                 <img th:if="${product.pImage != null and !product.pImage.isEmpty()}"
@@ -478,19 +513,16 @@
                      th:alt="${product.pName}"
                      onerror="this.style.display='none';this.parentElement.innerHTML='<div class=\'image-placeholder\'>📱</div>';">
                 <div th:if="${product.pImage == null or product.pImage.isEmpty()}" class="image-placeholder">📱</div>
-            </div>
 
-            <!-- Stock badge -->
-            <span th:if="${product.pQuantity > 5}"
-                  class="stock-badge in-stock">In Stock</span>
-            <span th:if="${product.pQuantity > 0 and product.pQuantity <= 5}"
-                  class="stock-badge low-stock"
-                  th:text="'Only ' + ${product.pQuantity} + ' left'">Low Stock</span>
-            <span th:if="${product.pQuantity == 0}"
-                  class="stock-badge out-of-stock">Out of Stock</span>
+                <span th:if="${product.pQuantity > 5}" class="stock-badge in-stock">In Stock</span>
+                <span th:if="${product.pQuantity > 0 and product.pQuantity <= 5}"
+                      class="stock-badge low-stock"
+                      th:text="'Only ' + ${product.pQuantity} + ' left'">Low Stock</span>
+                <span th:if="${product.pQuantity == 0}" class="stock-badge out-of-stock">Out of Stock</span>
+            </div>
         </div>
 
-        <!-- Details column -->
+        <!-- 2. Details column -->
         <div class="details-column">
             <div class="product-id" th:text="'Product ID: #' + ${product.pId}">Product ID: #0</div>
             <h1 class="product-title" th:text="${product.pName}">Product Name</h1>
@@ -498,19 +530,20 @@
             <div class="product-rating">
                 <span class="stars">★★★★★</span>
                 <span>4.5 / 5.0</span>
-                <span style="color:#94a3b8;">(120 reviews)</span>
+                <span style="color:#64748b;">(120 reviews)</span>
             </div>
 
-            <div class="product-price"
-                 th:text="'₹' + ${#numbers.formatDecimal(product.pPrice, 1, 2)}">₹0.00</div>
-            <div class="price-note">Inclusive of all taxes</div>
+            <div class="price-box">
+                <div class="product-price"
+                     th:text="'₹' + ${#numbers.formatDecimal(product.pPrice, 1, 2)}">₹0.00</div>
+                <div class="price-note">Inclusive of all taxes</div>
+            </div>
 
             <div class="divider"></div>
 
-            <!-- Details list -->
             <div class="details-list">
                 <div class="detail-row">
-                    <span class="detail-label">Availability:</span>
+                    <span class="detail-label">Availability</span>
                     <span class="detail-value"
                           th:classappend="${product.pQuantity == 0 ? 'out-of-stock-text' :
                                           (product.pQuantity <= 5 ? 'low-stock-text' : 'in-stock-text')}"
@@ -521,26 +554,37 @@
                     </span>
                 </div>
                 <div class="detail-row">
-                    <span class="detail-label">Shipping:</span>
+                    <span class="detail-label">Shipping</span>
                     <span class="detail-value">Free over ₹500</span>
                 </div>
                 <div class="detail-row">
-                    <span class="detail-label">Returns:</span>
+                    <span class="detail-label">Returns</span>
                     <span class="detail-value">30-day return policy</span>
                 </div>
             </div>
+        </div>
 
-            <div class="divider"></div>
+        <!-- 3. Sticky Buy Box -->
+        <aside class="buy-box">
+            <div class="buy-box-price"
+                 th:text="'₹' + ${#numbers.formatDecimal(product.pPrice, 1, 2)}">₹0.00</div>
 
-            <!-- Actions -->
+            <div class="buy-box-status"
+                 th:classappend="${product.pQuantity == 0 ? 'out-of-stock-text' :
+                                 (product.pQuantity <= 5 ? 'low-stock-text' : 'in-stock-text')}"
+                 th:text="${product.pQuantity == 0 ? 'Currently Unavailable' : 'In Stock & Ready to Ship'}">
+                In Stock
+            </div>
+
             <div class="actions" th:if="${product.pQuantity > 0}">
-
                 <div class="quantity-selector">
                     <label>Quantity:</label>
-                    <button type="button" class="qty-btn" onclick="decrementQty()">−</button>
-                    <input type="number" id="qtyInput" class="qty-input" value="1" min="1"
-                           th:max="${product.pQuantity}" readonly>
-                    <button type="button" class="qty-btn" onclick="incrementQty()">+</button>
+                    <div class="qty-controls">
+                        <button type="button" class="qty-btn" onclick="decrementQty()">−</button>
+                        <input type="number" id="qtyInput" class="qty-input" value="1" min="1"
+                               th:max="${product.pQuantity}" readonly>
+                        <button type="button" class="qty-btn" onclick="incrementQty()">+</button>
+                    </div>
                 </div>
 
                 <form th:action="@{/cart/add}" method="post">
@@ -556,11 +600,16 @@
                 </form>
             </div>
 
-            <!-- Out of stock -->
             <div th:if="${product.pQuantity == 0}" class="actions">
                 <button class="btn btn-primary" disabled>Out of Stock</button>
             </div>
-        </div>
+
+            <div class="buy-box-meta">
+                ✓ Secure ShopCart transaction<br>
+                ✓ Free delivery on orders ₹500+
+            </div>
+        </aside>
+
     </div>
 </div>
 
