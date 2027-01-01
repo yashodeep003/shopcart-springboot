@@ -17,46 +17,62 @@ import com.shopcart.serviceIMPL.CustomUserDetailsService;
 @EnableMethodSecurity
 public class SecurityConfig {
 
-	private final CustomUserDetailsService userDetailsService;
-	private RoleBasedSuccessHandler successHandler;
+    private final CustomUserDetailsService userDetailsService;
+    private final RoleBasedSuccessHandler successHandler;
 
-	public SecurityConfig(CustomUserDetailsService userDetailsService, RoleBasedSuccessHandler successHandler) {
-		this.userDetailsService = userDetailsService;
-		this.successHandler = successHandler;
-	}
+    public SecurityConfig(CustomUserDetailsService userDetailsService, RoleBasedSuccessHandler successHandler) {
+        this.userDetailsService = userDetailsService;
+        this.successHandler = successHandler;
+    }
 
-	@Bean
-	public PasswordEncoder passwordEncoder() {
-		return new BCryptPasswordEncoder();
-	}
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
 
-	@Bean
-	public DaoAuthenticationProvider authProvider() {
-		DaoAuthenticationProvider p = new DaoAuthenticationProvider();
-		p.setUserDetailsService(userDetailsService);
-		p.setPasswordEncoder(passwordEncoder());
-		return p;
-	}
+    @Bean
+    public DaoAuthenticationProvider authProvider(PasswordEncoder passwordEncoder) {
+        DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
+        provider.setUserDetailsService(userDetailsService);
+        provider.setPasswordEncoder(passwordEncoder);
+        return provider;
+    }
 
-	@Bean
-	public AuthenticationManager authenticationManager(AuthenticationConfiguration c) throws Exception {
-		return c.getAuthenticationManager();
-	}
+    @Bean
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
+        return config.getAuthenticationManager();
+    }
 
-	@Bean
-	public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-		http.authenticationProvider(authProvider())
-				.authorizeHttpRequests(a -> a
-						.requestMatchers("/","/home", "/signIn", "/signUp", "/forgotPassword", "/resetPassword", "/images/**",
-								"/css/**", "/js/**", "/about", "/contact", "/faq", "/terms")
-						.permitAll().requestMatchers("/admin/**").hasRole("ADMIN")
-						.requestMatchers("/cart/**", "/checkout/**", "/payment/**", "/orders/**", "/profile/**")
-						.hasAnyRole("CUSTOMER", "ADMIN").anyRequest().authenticated())
-				.formLogin(f -> f.loginPage("/signIn").loginProcessingUrl("/signIn").successHandler(successHandler) // ←
-																													// changed
-						.failureUrl("/signIn?error").permitAll())
-				.logout(l -> l.logoutUrl("/logout").logoutSuccessUrl("/signIn?message=loggedout")
-						.invalidateHttpSession(true).deleteCookies("JSESSIONID"));
-		return http.build();
-	}
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity http, DaoAuthenticationProvider authProvider) throws Exception {
+        http
+            .authenticationProvider(authProvider)
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers(
+                    "/", "/index", "/home",
+                    "/signIn", "/signUp", "/forgotPassword", "/resetPassword",
+                    "/images/**", "/css/**", "/js/**",
+                    "/about", "/contact", "/faq", "/terms"
+                ).permitAll()
+                .requestMatchers("/admin/**").hasRole("ADMIN")
+                .requestMatchers("/cart/**", "/checkout/**", "/payment/**", "/orders/**", "/profile/**")
+                    .hasAnyRole("CUSTOMER", "ADMIN")
+                .anyRequest().authenticated()
+            )
+            .formLogin(form -> form
+                .loginPage("/signIn")
+                .loginProcessingUrl("/signIn")
+                .successHandler(successHandler)
+                .failureUrl("/signIn?error")
+                .permitAll()
+            )
+            .logout(logout -> logout
+                .logoutUrl("/logout")
+                .logoutSuccessUrl("/signIn?message=loggedout")
+                .invalidateHttpSession(true)
+                .deleteCookies("JSESSIONID")
+            );
+
+        return http.build();
+    }
 }
