@@ -14,10 +14,7 @@ public class ProductController {
 		this.productService = productService;
 	}
 
-	@GetMapping("/")
-	public String home() {
-		return "redirect:/Products";
-	}
+
 
 	@GetMapping("/Products")
 	public String list(Model model) {
