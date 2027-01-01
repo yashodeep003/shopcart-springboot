@@ -3,208 +3,590 @@
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
 <body>
 
 <!-- ============ NAVBAR FRAGMENT ============ -->
-<nav th:fragment="navbar" class="navbar" style="
-    background: #ffffff;
-    color: #0f172a;
-    padding: 0.9rem 0;
-    position: sticky;
-    top: 0;
-    z-index: 1000;
-    border-bottom: 1px solid #e2e8f0;
-    box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.05);
-    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
-">
-    <div style="
-        max-width: 1200px;
-        margin: 0 auto;
-        padding: 0 24px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 20px;
-        flex-wrap: wrap;
-    ">
-        <!-- Logo -->
-        <div>
-            <a th:href="@{/Products}" style="
-                color: #4f46e5;
-                text-decoration: none;
-                font-size: 1.55rem;
-                font-weight: 800;
-                letter-spacing: -0.025em;
+<nav th:fragment="navbar" class="sc-navbar">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --sc-nav-bg: #131921;
+            --sc-subnav-bg: #232f3e;
+            --sc-bg: #f1f3f6;
+            --sc-surface: #ffffff;
+            --sc-text: #0f1111;
+            --sc-muted: #565959;
+            --sc-border: #d5d9d9;
+            --sc-primary: #2874f0;
+            --sc-primary-hover: #1b5ec7;
+            --sc-accent: #febd69;
+            --sc-accent-hover: #f3a847;
+            --sc-yellow: #ffe500;
+            --sc-danger: #d32f2f;
+            --sc-danger-bg: #ffebee;
+            --sc-radius: 6px;
+            --sc-font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+        }
+
+        .sc-navbar * {
+            box-sizing: border-box;
+        }
+
+        .sc-navbar {
+            background: var(--sc-nav-bg);
+            color: #ffffff;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            font-family: var(--sc-font);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .sc-nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 10px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        /* Brand Logo */
+        .sc-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            color: #ffffff;
+            font-size: 1.4rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            white-space: nowrap;
+            padding: 4px 8px;
+            border: 1px solid transparent;
+            border-radius: 4px;
+            transition: border-color 0.15s ease;
+        }
+
+        .sc-brand:hover {
+            border-color: #ffffff;
+        }
+
+        .sc-brand-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            background: linear-gradient(135deg, var(--sc-accent), #ff9900);
+            color: #131921;
+            border-radius: 8px;
+            font-size: 1.05rem;
+        }
+
+        .sc-brand-text span {
+            color: var(--sc-accent);
+        }
+
+        /* Search Bar */
+        .sc-search-form {
+            display: flex;
+            align-items: stretch;
+            flex: 1;
+            max-width: 640px;
+            min-width: 220px;
+            background: #ffffff;
+            border-radius: var(--sc-radius);
+            overflow: hidden;
+            border: 2px solid transparent;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .sc-search-form:focus-within {
+            border-color: #ff9900;
+            box-shadow: 0 0 0 2px rgba(255, 153, 0, 0.35);
+        }
+
+        .sc-search-input {
+            flex: 1;
+            border: none;
+            background: #ffffff;
+            outline: none;
+            padding: 10px 14px;
+            font-size: 0.94rem;
+            color: var(--sc-text);
+            font-family: inherit;
+            min-width: 0;
+        }
+
+        .sc-search-input::placeholder {
+            color: #6b7280;
+        }
+
+        .sc-search-btn {
+            background: var(--sc-accent);
+            color: #131921;
+            border: none;
+            padding: 0 20px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            transition: background 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .sc-search-btn:hover {
+            background: var(--sc-accent-hover);
+        }
+
+        /* Desktop Menu */
+        .sc-nav-links {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .sc-link {
+            text-decoration: none;
+            color: #f3f4f6;
+            font-size: 0.88rem;
+            font-weight: 600;
+            padding: 8px 11px;
+            border: 1px solid transparent;
+            border-radius: 4px;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .sc-link:hover {
+            border-color: #ffffff;
+            color: #ffffff;
+        }
+
+        .sc-cart-link {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: transparent;
+            color: #ffffff;
+            border: 1px solid transparent;
+            padding: 8px 12px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 700;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .sc-cart-link:hover {
+            border-color: #ffffff;
+        }
+
+        .sc-cart-badge {
+            background: var(--sc-yellow);
+            color: #131921;
+            font-size: 0.75rem;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 999px;
+            line-height: 1.2;
+        }
+
+        .sc-user-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--sc-subnav-bg);
+            color: #ffffff;
+            padding: 7px 12px;
+            border-radius: 4px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            white-space: nowrap;
+        }
+
+        .sc-logout-btn {
+            background: rgba(239, 68, 68, 0.16);
+            color: #fecaca;
+            border: 1px solid rgba(248, 113, 113, 0.45);
+            padding: 7px 13px;
+            border-radius: 4px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            font-family: inherit;
+            white-space: nowrap;
+        }
+
+        .sc-logout-btn:hover {
+            background: #dc2626;
+            border-color: #dc2626;
+            color: #ffffff;
+        }
+
+        .sc-btn-primary {
+            background: var(--sc-accent);
+            color: #131921;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .sc-btn-primary:hover {
+            background: var(--sc-accent-hover);
+        }
+
+        /* Secondary Utility Strip */
+        .sc-subnav {
+            background: var(--sc-subnav-bg);
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 6px 18px;
+            font-size: 0.8rem;
+            color: #e2e8f0;
+        }
+
+        .sc-subnav-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            overflow-x: auto;
+            white-space: nowrap;
+            scrollbar-width: none;
+        }
+
+        .sc-subnav-inner::-webkit-scrollbar {
+            display: none;
+        }
+
+        .sc-subnav-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #e2e8f0;
+            font-weight: 500;
+        }
+
+        .sc-subnav-tag strong {
+            color: var(--sc-accent);
+        }
+
+        /* Mobile Toggle Button */
+        .sc-mobile-toggle {
+            display: none;
+            background: var(--sc-subnav-bg);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 6px;
+            width: 40px;
+            height: 40px;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: #ffffff;
+            font-size: 1.25rem;
+        }
+
+        @media (max-width: 960px) {
+            .sc-nav-container {
+                padding: 10px 14px;
+                gap: 10px;
+            }
+
+            .sc-mobile-toggle {
                 display: inline-flex;
-                align-items: center;
-                gap: 8px;
-            ">🛍️ ShopCart</a>
-        </div>
+            }
 
-        <!-- Search (only when logged in) -->
-        <div sec:authorize="isAuthenticated()" style="
-            display:flex;
-            gap:6px;
-            flex:1;
-            max-width:400px;
-            background:#f8fafc;
-            border:1.5px solid #e2e8f0;
-            border-radius:10px;
-            padding:3px;
-        ">
-            <input type="text" id="searchInput" placeholder="Search products..."
-                   style="
-                       flex:1;
-                       padding:8px 12px;
-                       border:none;
-                       border-radius:8px;
-                       font-size:0.92rem;
-                       color:#0f172a;
-                       background:transparent;
-                       outline:none;
-                   ">
-            <button onclick="searchProducts()" style="
-                background: #4f46e5;
-                color: #ffffff;
+            .sc-search-form {
+                order: 3;
+                max-width: 100%;
+                width: 100%;
+                flex-basis: 100%;
+            }
+
+            .sc-search-input {
+                padding: 9px 12px;
+                font-size: 0.9rem;
+            }
+
+            .sc-search-btn {
+                padding: 0 16px;
+                font-size: 0.86rem;
+            }
+
+            .sc-nav-links {
+                display: none;
+                order: 4;
+                width: 100%;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 6px;
+                padding-top: 10px;
+                border-top: 1px solid rgba(255, 255, 255, 0.14);
+            }
+
+            .sc-nav-links.active {
+                display: flex;
+            }
+
+            .sc-link, .sc-cart-link, .sc-user-pill, .sc-logout-btn, .sc-btn-primary {
+                width: 100%;
+                justify-content: center;
+                text-align: center;
+                padding: 11px 14px;
+                background: rgba(255, 255, 255, 0.06);
+                border-color: rgba(255, 255, 255, 0.1);
+            }
+
+            .sc-btn-primary {
+                background: var(--sc-accent);
+                color: #131921;
                 border: none;
-                padding: 8px 14px;
-                border-radius: 8px;
-                cursor: pointer;
-                font-weight: 600;
-                font-size: 0.88rem;
-            ">🔍 Search</button>
-        </div>
+            }
 
-        <!-- Menu -->
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            .sc-logout-btn {
+                background: rgba(239, 68, 68, 0.2);
+                border-color: rgba(248, 113, 113, 0.4);
+            }
 
-            <!-- When logged in -->
+            .sc-subnav {
+                padding: 5px 14px;
+                font-size: 0.74rem;
+            }
+        }
+    </style>
+
+    <div class="sc-nav-container">
+        <a th:href="@{/Products}" class="sc-brand">
+            <span class="sc-brand-icon">🛍️</span>
+            <span class="sc-brand-text">Shop<span>Cart</span></span>
+        </a>
+
+        <button type="button" class="sc-mobile-toggle" onclick="toggleMobileMenu()" aria-label="Toggle Menu">
+            ☰
+        </button>
+
+        <form sec:authorize="isAuthenticated()" class="sc-search-form" onsubmit="event.preventDefault(); searchProducts();">
+            <input type="text" id="searchInput" class="sc-search-input" placeholder="Search for products, brands and more...">
+            <button type="submit" class="sc-search-btn">Search</button>
+        </form>
+
+        <div class="sc-nav-links" id="scNavLinks">
             <th:block sec:authorize="isAuthenticated()">
-                <a th:href="@{/Products}" style="
-                    color: #475569;text-decoration: none;font-weight: 600;font-size:0.9rem;
-                    padding: 8px 12px;border-radius: 8px;
-                ">Home</a>
+                <a th:href="@{/Products}" class="sc-link">Home</a>
+                <a th:href="@{/orders}" class="sc-link">My Orders</a>
+                <a th:href="@{/profile}" class="sc-link">Profile</a>
 
-                <a th:href="@{/cart}" style="
-                    color: #0f172a;text-decoration: none;font-weight: 600;font-size:0.9rem;
-                    padding: 8px 12px;border-radius: 8px;position:relative;
-                    background:#f8fafc;border:1px solid #e2e8f0;
-                ">
+                <a th:href="@{/cart}" class="sc-cart-link">
                     🛒 Cart
-                    <span th:if="${cartCount != null and cartCount > 0}" th:text="${cartCount}" style="
-                        position: absolute;top: -6px;right: -6px;
-                        background: #4f46e5;color: #ffffff;
-                        font-size: 0.7rem;font-weight:700;padding: 2px 6px;border-radius: 999px;
-                    ">0</span>
+                    <span th:if="${cartCount != null and cartCount > 0}" th:text="${cartCount}" class="sc-cart-badge">0</span>
                 </a>
 
-                <a th:href="@{/profile}" style="
-                    color: #475569;text-decoration: none;font-weight: 600;font-size:0.9rem;
-                    padding: 8px 12px;border-radius: 8px;
-                ">My Profile</a>
-
-                <a th:href="@{/orders}" style="
-                    color: #475569;text-decoration: none;font-weight: 600;font-size:0.9rem;
-                    padding: 8px 12px;border-radius: 8px;
-                ">My Orders</a>
-
-                <form th:action="@{/logout}" method="post" style="display:inline;margin:0;">
-                    <button type="submit" style="
-                        color: #dc2626;background: #fef2f2;
-                        border: 1px solid rgba(220, 38, 38, 0.2);
-                        padding: 8px 13px;border-radius: 8px;
-                        cursor: pointer;font-weight: 600;font-size: 0.88rem;
-                    ">Logout</button>
-                </form>
-
-                <span style="
-                    background: #eef2ff;
-                    color: #4f46e5;
-                    border: 1px solid rgba(79, 70, 229, 0.2);
-                    padding: 7px 13px;
-                    border-radius: 999px;
-                    font-weight: 700;
-                    font-size: 0.86rem;
-                    display: inline-flex;
-                    align-items: center;
-                    gap: 6px;
-                ">
+                <span class="sc-user-pill">
                     👤 <span sec:authentication="principal.username">User</span>
                 </span>
+
+                <form th:action="@{/logout}" method="post" style="margin:0;">
+                    <button type="submit" class="sc-logout-btn">Logout</button>
+                </form>
             </th:block>
 
-            <!-- When logged out -->
             <th:block sec:authorize="!isAuthenticated()">
-                <a th:href="@{/signIn}" style="
-                    color: #475569;text-decoration: none;font-weight:600;font-size:0.92rem;
-                    padding: 8px 16px;border-radius: 8px;
-                ">Login</a>
-                <a th:href="@{/signUp}" style="
-                    color: #ffffff;text-decoration: none;font-weight:600;font-size:0.92rem;
-                    padding: 8px 16px;border-radius: 8px;
-                    background: #4f46e5;box-shadow: 0 4px 10px rgba(79, 70, 229, 0.22);
-                ">Register</a>
+                <a th:href="@{/signIn}" class="sc-link">Login</a>
+                <a th:href="@{/signUp}" class="sc-btn-primary">Create Account</a>
             </th:block>
+        </div>
+    </div>
+
+    <div class="sc-subnav">
+        <div class="sc-subnav-inner">
+            <span class="sc-subnav-tag">📍 Delivering across <strong>India</strong></span>
+            <span class="sc-subnav-tag">⚡ Fast Delivery &bull; Easy Returns &bull; Secure Payments</span>
         </div>
     </div>
 </nav>
 
 <!-- ============ FOOTER FRAGMENT ============ -->
-<footer th:fragment="footer" style="
-    background: #ffffff;
-    color: #0f172a;
-    margin-top: 56px;
-    border-top: 1px solid #e2e8f0;
-    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
-">
-    <div style="
-        max-width: 1200px;
-        margin: 0 auto;
-        padding: 48px 24px;
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-        gap: 36px;
-    ">
+<footer th:fragment="footer" class="sc-footer">
+    <style>
+        .sc-footer {
+            background: #172337;
+            color: #f8fafc;
+            margin-top: 56px;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+        }
+
+        .sc-footer * {
+            box-sizing: border-box;
+        }
+
+        .sc-back-to-top {
+            display: block;
+            width: 100%;
+            background: #37475a;
+            color: #ffffff;
+            text-align: center;
+            padding: 13px 16px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+            transition: background 0.15s ease;
+        }
+
+        .sc-back-to-top:hover {
+            background: #485769;
+        }
+
+        .sc-footer-grid {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 44px 20px 32px;
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr;
+            gap: 36px;
+        }
+
+        .sc-footer-brand {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: -0.03em;
+            margin: 0 0 12px;
+        }
+
+        .sc-footer-brand span {
+            color: #febd69;
+        }
+
+        .sc-footer-desc {
+            color: #cbd5e1;
+            font-size: 0.88rem;
+            line-height: 1.65;
+            max-width: 320px;
+            margin: 0;
+        }
+
+        .sc-footer-heading {
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #94a3b8;
+            margin: 0 0 14px;
+        }
+
+        .sc-footer-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sc-footer-list li {
+            margin-bottom: 9px;
+            color: #e2e8f0;
+            font-size: 0.88rem;
+        }
+
+        .sc-footer-list a {
+            color: #e2e8f0;
+            text-decoration: none;
+            transition: color 0.15s ease;
+        }
+
+        .sc-footer-list a:hover {
+            color: #febd69;
+            text-decoration: underline;
+        }
+
+        .sc-footer-bottom {
+            background: #131921;
+            border-top: 1px solid #2a3441;
+            text-align: center;
+            padding: 16px 20px;
+            color: #94a3b8;
+            font-size: 0.82rem;
+        }
+
+        @media (max-width: 768px) {
+            .sc-footer-grid {
+                grid-template-columns: 1fr;
+                gap: 26px;
+                padding: 32px 18px 24px;
+            }
+        }
+    </style>
+
+    <button type="button" class="sc-back-to-top" onclick="window.scrollTo({top: 0, behavior: 'smooth'});">
+        Back to top ↑
+    </button>
+
+    <div class="sc-footer-grid">
         <div>
-            <h3 style="font-size: 1.35rem;font-weight:800;color:#4f46e5;margin-bottom: 14px;letter-spacing:-0.02em;">ShopCart</h3>
-            <p style="color: #475569;font-size:0.94rem;line-height:1.6;">Your trusted online shopping destination</p>
+            <h3 class="sc-footer-brand">Shop<span>Cart</span></h3>
+            <p class="sc-footer-desc">Your trusted online shopping destination for curated essentials, fast delivery, and seamless checkout.</p>
         </div>
         <div>
-            <h4 style="font-size: 0.92rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#0f172a;margin-bottom: 16px;">Quick Links</h4>
-            <ul style="list-style: none;padding: 0;">
-                <li style="margin-bottom: 10px;"><a th:href="@{/about}" style="color: #475569;text-decoration: none;font-size:0.92rem;font-weight:500;">About Us</a></li>
-                <li style="margin-bottom: 10px;"><a th:href="@{/contact}" style="color: #475569;text-decoration: none;font-size:0.92rem;font-weight:500;">Contact</a></li>
-                <li style="margin-bottom: 10px;"><a th:href="@{/faq}" style="color: #475569;text-decoration: none;font-size:0.92rem;font-weight:500;">FAQs</a></li>
-                <li style="margin-bottom: 10px;"><a th:href="@{/terms}" style="color: #475569;text-decoration: none;font-size:0.92rem;font-weight:500;">Terms & Conditions</a></li>
+            <h4 class="sc-footer-heading">Quick Links</h4>
+            <ul class="sc-footer-list">
+                <li><a th:href="@{/about}">About Us</a></li>
+                <li><a th:href="@{/contact}">Contact</a></li>
+                <li><a th:href="@{/faq}">FAQs</a></li>
+                <li><a th:href="@{/terms}">Terms &amp; Conditions</a></li>
             </ul>
         </div>
         <div>
-            <h4 style="font-size: 0.92rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#0f172a;margin-bottom: 16px;">Contact Info</h4>
-            <ul style="list-style: none;padding: 0;color: #475569;font-size:0.92rem;">
-                <li style="margin-bottom: 10px;">📧 support@shopcart.com</li>
-                <li style="margin-bottom: 10px;">📞 +91 12345 67890</li>
-                <li style="margin-bottom: 10px;">📍 Pune, India</li>
+            <h4 class="sc-footer-heading">Contact Info</h4>
+            <ul class="sc-footer-list">
+                <li>📧 support@shopcart.com</li>
+                <li>📞 +91 12345 67890</li>
+                <li>📍 Pune, India</li>
             </ul>
         </div>
     </div>
-    <div style="background: #f8fafc;text-align: center;padding: 18px 20px;border-top: 1px solid #e2e8f0;">
-        <p style="color: #64748b;font-size:0.86rem;font-weight:500;">&copy; 2026 ShopCart. All rights reserved.</p>
+    <div class="sc-footer-bottom">
+        &copy; 2026 ShopCart. All rights reserved.
     </div>
 </footer>
 
 <!-- ============ SHARED JS ============ -->
 <script th:fragment="scripts">
+    function toggleMobileMenu() {
+        const navLinks = document.getElementById('scNavLinks');
+        if (navLinks) {
+            navLinks.classList.toggle('active');
+        }
+    }
+
     function searchProducts() {
         const input = document.getElementById('searchInput');
         if (!input) return;
-        const term = input.value.toLowerCase();
+        const term = input.value.toLowerCase().trim();
         const cards = document.querySelectorAll('.product-card');
         if (cards.length === 0) return;
         cards.forEach(card => {
             const title = card.querySelector('.product-title');
             if (title && title.textContent.toLowerCase().includes(term)) {
-                card.style.display = 'block';
+                card.style.display = '';
             } else {
                 card.style.display = 'none';
             }
@@ -213,4 +595,4 @@
 </script>
 
 </body>
-</html> 
+</html>
