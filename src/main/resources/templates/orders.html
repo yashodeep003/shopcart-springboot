@@ -5,31 +5,36 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Orders - ShopCart</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-page: #f4f6fb;
+            --bg-page: #f1f3f6;
             --bg-card: #ffffff;
             --bg-subtle: #f8fafc;
-            --text-primary: #0f172a;
+            --text-primary: #0f1111;
             --text-secondary: #475569;
             --text-muted: #64748b;
-            --brand-primary: #4f46e5;
-            --brand-primary-hover: #4338ca;
-            --brand-soft: #eef2ff;
-            --border-subtle: #e2e8f0;
-            --success-bg: #f0fdf4;
-            --success-text: #166534;
-            --warn-bg: #fffbeb;
-            --warn-text: #92400e;
-            --danger-bg: #fef2f2;
-            --danger-text: #991b1b;
+            --brand-blue: #2874f0;
+            --brand-blue-hover: #1b5ec7;
+            --amazon-gold: #ffd814;
+            --amazon-gold-hover: #f7ca00;
+            --amazon-amber: #ffa41c;
+            --border-subtle: #d5d9d9;
+            --success-bg: #e8f5e9;
+            --success-text: #1b5e20;
+            --warn-bg: #fff8e1;
+            --warn-text: #8d5500;
+            --danger-bg: #ffebee;
+            --danger-text: #b71c1c;
         }
 
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
         }
 
         body {
@@ -42,73 +47,70 @@
 
         /* Page header */
         .page-header {
-            background:
-                radial-gradient(circle at 15% 20%, rgba(79, 70, 229, 0.08), transparent 45%),
-                radial-gradient(circle at 85% 80%, rgba(14, 165, 233, 0.08), transparent 45%),
-                #ffffff;
-            border-bottom: 1px solid var(--border-subtle);
-            color: var(--text-primary);
-            padding: 44px 20px 58px;
+            background: linear-gradient(90deg, #232f3e 0%, #1b3a6b 55%, #2874f0 100%);
+            border-bottom: 3px solid #febd69;
+            color: #ffffff;
+            padding: 32px 20px 54px;
             text-align: center;
         }
 
         .page-header h1 {
-            font-size: 2.25rem;
+            font-size: 1.95rem;
             font-weight: 800;
             letter-spacing: -0.025em;
-            margin-bottom: 8px;
+            margin-bottom: 6px;
         }
 
         .page-header p {
-            font-size: 1.02rem;
-            color: var(--text-secondary);
+            font-size: 0.96rem;
+            color: #e2e8f0;
         }
 
         /* Stats */
         .stats-container {
             max-width: 1120px;
             width: 100%;
-            margin: -26px auto 28px;
-            padding: 0 24px;
+            margin: -28px auto 22px;
+            padding: 0 20px;
             position: relative;
             z-index: 5;
         }
 
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 18px;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
         }
 
         .stat-card {
             background: var(--bg-card);
             border: 1px solid var(--border-subtle);
-            border-radius: 16px;
-            padding: 22px;
+            border-radius: 6px;
+            padding: 18px 16px;
             text-align: center;
-            box-shadow: 0 10px 20px -8px rgba(15, 23, 42, 0.06);
-            transition: transform 0.2s ease, border-color 0.2s ease;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+            transition: transform 0.15s ease, border-color 0.15s ease;
         }
 
         .stat-card:hover {
-            transform: translateY(-3px);
-            border-color: #c7d2fe;
+            transform: translateY(-2px);
+            border-color: var(--brand-blue);
         }
 
         .stat-card .icon {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 44px;
-            height: 44px;
-            border-radius: 12px;
-            background: var(--brand-soft);
-            font-size: 1.35rem;
-            margin-bottom: 10px;
+            width: 40px;
+            height: 40px;
+            border-radius: 6px;
+            background: #eef4ff;
+            font-size: 1.2rem;
+            margin-bottom: 8px;
         }
 
         .stat-card .value {
-            font-size: 1.75rem;
+            font-size: 1.55rem;
             font-weight: 800;
             letter-spacing: -0.02em;
             color: var(--text-primary);
@@ -116,41 +118,43 @@
 
         .stat-card .label {
             color: var(--text-muted);
-            font-size: 0.88rem;
-            font-weight: 600;
-            margin-top: 4px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            margin-top: 3px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
         }
 
         /* Orders list */
         .orders-container {
-            max-width: 1000px;
+            max-width: 1040px;
             width: 100%;
-            margin: 24px auto 60px;
-            padding: 0 24px;
+            margin: 12px auto 52px;
+            padding: 0 20px;
             flex: 1;
         }
 
         .order-card {
             background: var(--bg-card);
             border: 1px solid var(--border-subtle);
-            border-radius: 16px;
-            padding: 24px;
-            margin-bottom: 18px;
-            box-shadow: 0 8px 20px -8px rgba(15, 23, 42, 0.05);
-            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
         }
 
         .order-card:hover {
-            transform: translateY(-2px);
-            border-color: #c7d2fe;
-            box-shadow: 0 14px 26px -10px rgba(15, 23, 42, 0.08);
+            border-color: #93c5fd;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.09);
         }
 
         .order-header {
+            background: #f0f2f2;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding-bottom: 14px;
+            padding: 14px 20px;
             border-bottom: 1px solid var(--border-subtle);
             flex-wrap: wrap;
             gap: 10px;
@@ -158,15 +162,15 @@
 
         .order-date {
             color: var(--text-primary);
-            font-weight: 600;
-            font-size: 0.94rem;
+            font-weight: 700;
+            font-size: 0.9rem;
         }
 
         .order-status {
-            padding: 5px 14px;
-            border-radius: 999px;
-            font-size: 0.78rem;
-            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 0.74rem;
+            font-weight: 800;
             text-transform: uppercase;
             letter-spacing: 0.04em;
         }
@@ -174,51 +178,53 @@
         .status-pending {
             background: var(--warn-bg);
             color: var(--warn-text);
-            border: 1px solid rgba(245, 158, 11, 0.25);
+            border: 1px solid rgba(245, 158, 11, 0.45);
         }
 
         .status-processing {
-            background: var(--brand-soft);
-            color: var(--brand-primary);
-            border: 1px solid rgba(79, 70, 229, 0.2);
+            background: #e8f0fe;
+            color: var(--brand-blue);
+            border: 1px solid rgba(40, 116, 240, 0.35);
         }
 
         .status-shipping {
-            background: #eff6ff;
-            color: #1d4ed8;
-            border: 1px solid rgba(37, 99, 235, 0.2);
+            background: #e0f2fe;
+            color: #0369a1;
+            border: 1px solid rgba(2, 132, 199, 0.35);
         }
 
         .status-delivered {
             background: var(--success-bg);
             color: var(--success-text);
-            border: 1px solid rgba(34, 197, 94, 0.25);
+            border: 1px solid rgba(34, 197, 94, 0.4);
         }
 
         .status-cancelled {
             background: var(--danger-bg);
             color: var(--danger-text);
-            border: 1px solid rgba(239, 68, 68, 0.25);
+            border: 1px solid rgba(239, 68, 68, 0.4);
         }
 
         .order-details {
-            padding: 14px 0 4px;
+            padding: 18px 20px;
         }
 
         .order-items {
             background: var(--bg-subtle);
-            border: 1px solid var(--border-subtle);
-            border-radius: 12px;
-            padding: 14px 16px;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            padding: 8px 14px;
             margin-bottom: 16px;
         }
 
         .order-item {
             display: flex;
             justify-content: space-between;
-            padding: 8px 0;
-            border-bottom: 1px solid var(--border-subtle);
-            font-size: 0.93rem;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 0.9rem;
         }
 
         .order-item:last-child {
@@ -231,8 +237,9 @@
         }
 
         .item-price {
-            color: var(--text-secondary);
+            color: var(--text-primary);
             font-weight: 700;
+            white-space: nowrap;
         }
 
         .order-footer {
@@ -240,14 +247,14 @@
             justify-content: space-between;
             align-items: center;
             padding-top: 14px;
-            border-top: 1px solid var(--border-subtle);
+            border-top: 1px solid #eef2f6;
             flex-wrap: wrap;
-            gap: 14px;
+            gap: 12px;
         }
 
         .order-total {
-            font-size: 1.08rem;
-            font-weight: 700;
+            font-size: 0.96rem;
+            font-weight: 600;
             color: var(--text-secondary);
         }
 
@@ -259,91 +266,122 @@
 
         .view-btn {
             padding: 9px 18px;
-            background: var(--brand-soft);
-            color: var(--brand-primary);
-            border: 1.5px solid rgba(79, 70, 229, 0.22);
-            border-radius: 10px;
+            background: var(--amazon-gold);
+            color: #0f1111;
+            border: 1px solid #fcd200;
+            border-radius: 999px;
             cursor: pointer;
             text-decoration: none;
-            font-weight: 600;
-            font-size: 0.88rem;
-            transition: all 0.2s ease;
+            font-weight: 700;
+            font-size: 0.85rem;
+            transition: background-color 0.15s ease;
         }
 
         .view-btn:hover {
-            background: var(--brand-primary);
-            color: #ffffff;
-            border-color: var(--brand-primary);
-            transform: translateY(-1px);
+            background: var(--amazon-gold-hover);
         }
 
         /* Empty state */
         .empty-orders {
             text-align: center;
-            padding: 68px 32px;
+            padding: 58px 24px;
             background: var(--bg-card);
             border: 1px solid var(--border-subtle);
-            border-radius: 18px;
-            box-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.06);
+            border-radius: 6px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
         }
 
         .empty-orders .icon {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 80px;
-            height: 80px;
+            width: 72px;
+            height: 72px;
             border-radius: 50%;
-            background: var(--brand-soft);
-            font-size: 2.5rem;
-            margin-bottom: 18px;
+            background: #eef4ff;
+            font-size: 2.2rem;
+            margin-bottom: 16px;
         }
 
         .empty-orders h3 {
             color: var(--text-primary);
-            margin-bottom: 10px;
-            font-size: 1.6rem;
-            font-weight: 700;
+            margin-bottom: 8px;
+            font-size: 1.45rem;
+            font-weight: 800;
         }
 
         .empty-orders p {
             color: var(--text-secondary);
-            margin-bottom: 24px;
-            font-size: 0.98rem;
+            margin-bottom: 22px;
+            font-size: 0.95rem;
         }
 
         .shop-now-btn {
             display: inline-block;
-            padding: 13px 32px;
-            background: var(--brand-primary);
-            color: #ffffff;
+            padding: 12px 28px;
+            background: var(--amazon-amber);
+            color: #0f1111;
+            border: 1px solid #ff8f00;
             text-decoration: none;
-            border-radius: 10px;
-            font-weight: 600;
-            font-size: 0.96rem;
-            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
-            transition: background-color 0.2s ease, transform 0.15s ease;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.92rem;
+            transition: background-color 0.15s ease;
         }
 
         .shop-now-btn:hover {
-            background: var(--brand-primary-hover);
-            transform: translateY(-1px);
+            background: #fa8900;
         }
 
         @media (max-width: 768px) {
+            .page-header {
+                padding: 26px 14px 48px;
+            }
+            .page-header h1 {
+                font-size: 1.55rem;
+            }
+            .stats-container {
+                padding: 0 12px;
+                margin-top: -24px;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+            .stat-card {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                text-align: left;
+                padding: 12px 14px;
+            }
+            .stat-card .icon {
+                margin-bottom: 0;
+                width: 36px;
+                height: 36px;
+                font-size: 1rem;
+            }
+            .stat-card .value {
+                font-size: 1.2rem;
+            }
+            .orders-container {
+                padding: 0 12px;
+                margin-bottom: 36px;
+            }
             .order-header {
+                padding: 12px 14px;
                 flex-direction: column;
-                text-align: center;
+                align-items: flex-start;
+            }
+            .order-details {
+                padding: 14px;
             }
             .order-footer {
                 flex-direction: column;
+                align-items: stretch;
+            }
+            .view-btn {
                 text-align: center;
-            }
-            .stats-grid {
-                grid-template-columns: 1fr 1fr;
-            }
-            .page-header h1 {
-                font-size: 1.8rem;
             }
         }
     </style>
@@ -366,18 +404,24 @@
     <div class="stats-grid">
         <div class="stat-card">
             <div class="icon">📦</div>
-            <div class="value" th:text="${orders.size()}">0</div>
-            <div class="label">Total Orders</div>
+            <div>
+                <div class="value" th:text="${orders.size()}">0</div>
+                <div class="label">Total Orders</div>
+            </div>
         </div>
         <div class="stat-card">
             <div class="icon">💰</div>
-            <div class="value" th:text="'₹' + ${#numbers.formatDecimal(totalSpent, 1, 2)}">₹0</div>
-            <div class="label">Total Spent</div>
+            <div>
+                <div class="value" th:text="'₹' + ${#numbers.formatDecimal(totalSpent, 1, 2)}">₹0</div>
+                <div class="label">Total Spent</div>
+            </div>
         </div>
         <div class="stat-card">
             <div class="icon">✅</div>
-            <div class="value" th:text="${delivered}">0</div>
-            <div class="label">Delivered</div>
+            <div>
+                <div class="value" th:text="${delivered}">0</div>
+                <div class="label">Delivered</div>
+            </div>
         </div>
     </div>
 </div>
@@ -433,4 +477,4 @@
 <div th:replace="~{fragments/layout :: footer}"></div>
 
 </body>
-</html> 
+</html>
